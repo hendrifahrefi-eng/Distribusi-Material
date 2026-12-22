@@ -216,13 +216,14 @@ tr.awal td{background:none}.sw{position:relative;display:inline-block;flex:none;
 
 @media(min-width:1021px){
 body.wide main{max-width:none}
-body.wide .tw{overflow:visible}
-body.wide .tw.scr{overflow-x:auto}
-body.wide .tw th{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:0;box-shadow:inset 0 -2px 0 var(--bd)}
-body.wide-inv #v>:not(.card){max-width:1100px;margin-left:auto;margin-right:auto}
+#v .tw{overflow:visible}
+#v .tw.scr{overflow-x:auto}
+#v .tw th{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:0;box-shadow:inset 0 -2px 0 var(--bd)}
+body.wide-inv #v>:not(.tw){max-width:1100px;margin-left:auto;margin-right:auto}
 }
 .ckb{display:block;margin:0 0 8px}.ckh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:6px}.tkc{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:20px;padding:3px 10px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}.tkc.on{background:var(--pr);border-color:var(--pr);color:#fff}
-@media(max-width:700px),(orientation:portrait){.ckh{gap:6px}.tkc{padding:3px 8px;font-size:11.5px}}
+@media(max-width:700px),(orientation:portrait){.ckh{gap:6px;flex-wrap:nowrap}.tkc{padding:3px 7px;font-size:11px;min-width:0}.ckh .ckl{font-size:11.5px}}
+.ckh{align-items:center}.ckh .ckl{display:inline-block;margin:0;line-height:1.2;white-space:nowrap}.ckh .tkc{line-height:1.2;margin:0}
 </style></head><body>
 <div id="auth-gate" role="dialog" aria-modal="true" aria-labelledby="auth-title">
  <div id="auth-card"><div style="font-size:34px;margin-bottom:10px">🚚</div><h1 id="auth-title">Distribusi Material</h1><p>Masuk menggunakan akun Google yang telah diizinkan.</p>
@@ -303,7 +304,7 @@ const V={dash(){const s=st(S.cur),p=s.p,done=s.real>=p.nilai&&p.nilai>0,cls=done
  <div class="row" style="margin-top:14px"><button class="b">${e?'Simpan perubahan':'+ Tambah data'}</button>${e?'<button type="button" class="b g" onclick="ed=null;render()">Batal</button>':''}</div></form>
  <div class="card"><div class="row" style="margin-bottom:10px"><div style="width:160px">${poSel('fl',fp,1)}</div><input id="q" placeholder="Cari Tiket / kendaraan / lokasi" value="${E(fq)}" style="flex:1;min-width:160px"></div><div class="tw" id="tb">${tbl()}</div></div>`},
  rek(){const e=edp?S.pos.find(x=>x.no===edp):null;
- return `<div class="hd"><div><h1>Rekap PO</h1><p>Pantau progres semua PO dan unduh sebagai laporan PDF. Data PO ditambah atau diubah di menu Informasi Umum</p></div></div>
+ return `<div class="hd"><div><h1>Rekap PO</h1><p>Pantau progres semua PO. Data PO ditambah atau diubah di menu Informasi Umum</p></div></div>
  <p class="cnt">${rekCnt()}</p>
  <div class="row" style="margin-bottom:10px">${srtCtl('rek')}</div>
  <div class="card tw"><table><tr><th>No PO</th><th>Tanggal PO</th><th>Konsumen</th><th class="n">Nilai</th><th class="n">Terealisasi</th><th class="n">${S.pos.some(p=>st(p.no).lebih)?'Sisa / Selisih':'Sisa'}</th><th>Progres</th><th class="n">Rata2/hari</th><th class="n">Estimasi</th><th>Terakhir</th><th>Status</th><th>Nomor Invoice</th><th>Tanggal Invoice</th><th>Status Bayar</th><th>Jatuh Tempo</th></tr>
@@ -903,7 +904,7 @@ function ctr(){const n=$('#nv'),a=n&&n.querySelector('button.on');if(n&&a){navPi
  const f=(c,a)=>{if(c&&a)c.scrollLeft+=a.getBoundingClientRect().left-c.getBoundingClientRect().left-(c.clientWidth-a.offsetWidth)/2};f($('.seg.sc'),$('.seg.sc button.on'));if(n&&!n._a){n._a=1;n.addEventListener('scroll',navArr,{passive:true});addEventListener('resize',()=>{navArr();navPill(0)})}requestAnimationFrame(navArr)}
 async function appRefresh(){try{await persist();await writeStore();location.reload()}catch(e){console.error(e);toast('Gagal menyimpan sebelum refresh. Coba lagi.')}}
 function render(){migArm();applyTheme((S.cfg||{}).theme||'auto');if(!S.pos.find(p=>p.no===S.cur))S.cur=S.pos[0]?.no||'';
- const nv=$('#nv');if(!nv.dataset.b){nv.dataset.b='1';nv.classList.add('pl');nv.innerHTML='<div class="lg">Distribusi Material<small>Monitoring PO</small></div><i class="npill"></i>'+M.map(m=>`<button data-t="${m[0]}" onclick="go('${m[0]}')"><span>${ico(m[1])}</span>${m[2]}${m[0]==='dat'?'<i class="bkd"></i>':''}</button>`).join('')}
+ const nv=$('#nv');if(!nv.dataset.b){nv.dataset.b='1';nv.classList.add('pl');nv.innerHTML='<div class="lg">Distribusi Material</div><i class="npill"></i>'+M.map(m=>`<button data-t="${m[0]}" onclick="go('${m[0]}')"><span>${ico(m[1])}</span>${m[2]}${m[0]==='dat'?'<i class="bkd"></i>':''}</button>`).join('')}
  nv.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.t===tab));const dt=nv.querySelector('.bkd');if(dt)dt.hidden=!bkOld();
  $('#v').innerHTML=S.pos.length||tab==='dat'||tab==='rek'||tab==='inf'||tab==='inp'||tab==='mst'||tab==='inv'||tab==='set'||tab==='ship'?V[tab]():'<div class="card"><h2>Belum ada PO</h2><p>Tambahkan PO di menu Informasi Umum terlebih dahulu.</p></div>';
  pgAnim();ctr();const pp=$('#pp');if(pp)pp.onchange=()=>{S.cur=pp.value;persist();render()};
@@ -1754,7 +1755,7 @@ onAuthStateChanged(auth,async user=>{
 (function(){const mq=matchMedia('(min-width:1021px)'),TABS=['inf','inp','ship','rek','inv'];let raf=0;
 function fit(){raf=0;const b=document.querySelector('nav button.on'),tb=b?b.dataset.t:'',on=mq.matches&&TABS.includes(tb);
  document.body.classList.toggle('wide',on);document.body.classList.toggle('wide-inv',on&&tb==='inv');
- document.querySelectorAll('.tw').forEach(w=>{const t=w.querySelector(':scope>table');if(!t)return;w.classList.remove('scr');if(on&&t.offsetWidth>w.clientWidth+1)w.classList.add('scr')})}
+ document.querySelectorAll('.tw').forEach(w=>{const t=w.querySelector(':scope>table');if(!t)return;w.classList.remove('scr');if(mq.matches&&t.offsetWidth>w.clientWidth+1)w.classList.add('scr')})}
 const sch=()=>{if(!raf)raf=requestAnimationFrame(fit)};
 new MutationObserver(sch).observe(document.body,{childList:true,subtree:true});
 addEventListener('resize',sch);sch()})();
