@@ -213,7 +213,15 @@ tr.jtl>td:first-child{box-shadow:inset 4px 0 0 #dc2626}tr.jts>td:first-child{box
 .cnt{margin:0 0 8px;color:var(--mu);font-size:13px}
 .ssi .sst{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left}.ssi .sst b{font-weight:700}.ssi small{font-weight:500;font-size:12px;line-height:1.4;color:var(--mu)}.ssi.on small{color:inherit;opacity:.85}
 tr.awal td{background:none}.sw{position:relative;display:inline-block;flex:none;width:36px;height:20px;padding:0;border:0;border-radius:20px;background:var(--bd);cursor:pointer;transition:background .15s;vertical-align:middle}.sw i{position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0004;transition:transform .15s}.sw.on{background:#d97706}.sw.on i{transform:translateX(16px)}.ckb{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 8px}.ckl{font-size:12px;color:var(--mu)}.ckk{display:flex;gap:6px;flex-wrap:wrap}@media(max-width:700px),(orientation:portrait){.ckb{display:block}.ckl{display:block;margin-bottom:6px}.ckk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.ckk .b{padding:7px 2px;font-size:12px;white-space:nowrap;min-width:0}}button:disabled{cursor:default}
-@media(min-width:1021px){main{max-width:1800px;padding:16px 18px 24px}nav{width:190px}.tw table{font-size:12.5px}.tw th{white-space:normal;line-height:1.2;letter-spacing:0;font-size:10.5px;padding:7px 4px}.tw td{padding:6px 4px}}
+
+.pxw{display:none}
+@media(min-width:1021px){
+.tw th{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:0;box-shadow:inset 0 -2px 0 var(--bd)}
+.tw.pxon th{padding-bottom:22px}
+.pxw{display:block;position:sticky;left:0;top:0;z-index:6;height:0;width:0;overflow:visible}
+.pxs{position:absolute;left:0;overflow-x:auto;overflow-y:hidden;height:14px;scrollbar-width:thin}
+.pxs::-webkit-scrollbar{height:12px}.pxs::-webkit-scrollbar-track{background:var(--bg);border-radius:8px}.pxs::-webkit-scrollbar-thumb{background:var(--mu);border-radius:8px}
+}
 .ckb{display:block;margin:0 0 8px}.ckh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:6px}.tkc{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:20px;padding:3px 10px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}.tkc.on{background:var(--pr);border-color:var(--pr);color:#fff}
 @media(max-width:700px),(orientation:portrait){.ckh{gap:6px}.tkc{padding:3px 8px;font-size:11.5px}}
 </style></head><body>
@@ -1744,10 +1752,21 @@ onAuthStateChanged(auth,async user=>{
 });
 </script>
 <script>
-(function(){const mq=matchMedia('(min-width:1021px)');let raf=0;
-function fit(){raf=0;document.querySelectorAll('.tw').forEach(w=>{const t=w.querySelector(':scope>table');if(!t)return;if(t.style.zoom)t.style.zoom='';if(!mq.matches)return;const cw=w.clientWidth,nw=t.offsetWidth;if(cw>0&&nw>cw+1)t.style.zoom=Math.max(.55,(cw-1)/nw).toFixed(3)})}
-function sch(){if(!raf)raf=requestAnimationFrame(fit)}
+(function(){const mq=matchMedia('(min-width:1021px)'),TABS=['inf','inp','ship','rek','inv'];let raf=0,lock=0;
+const tabNow=()=>{const b=document.querySelector('nav button.on');return b?b.dataset.t:''};
+function fit(){raf=0;const on=mq.matches&&TABS.includes(tabNow());
+ document.querySelectorAll('.tw').forEach(w=>{const t=w.querySelector(':scope>table');
+  if(!t||!on){w.style.maxHeight='';w.classList.remove('pxon');const o=w.querySelector(':scope>.pxw');if(o)o.remove();return}
+  w.style.maxHeight=Math.max(280,innerHeight-w.getBoundingClientRect().top-16)+'px';
+  let px=t.previousElementSibling;if(px&&!px.classList.contains('pxw'))px=null;
+  if(!(t.scrollWidth>w.clientWidth+1)){w.classList.remove('pxon');if(px)px.remove();return}
+  w.classList.add('pxon');
+  if(!px){px=document.createElement('div');px.className='pxw';px.innerHTML='<div class="pxs"><div style="height:1px"></div></div>';t.parentNode.insertBefore(px,t);const b=px.firstChild;b.scrollLeft=w.scrollLeft;
+   if(!w._px){w._px=1;w.addEventListener('scroll',()=>{const c=w.querySelector(':scope>.pxw>.pxs');if(c&&c.scrollLeft!==w.scrollLeft){lock=1;c.scrollLeft=w.scrollLeft}},{passive:true})}
+   b.addEventListener('scroll',()=>{if(lock){lock=0;return}w.scrollLeft=b.scrollLeft},{passive:true})}
+  const b=px.firstChild;b.style.width=w.clientWidth+'px';b.style.top=(t.rows[0].offsetHeight-14)+'px';b.firstChild.style.width=t.scrollWidth+'px'})}
+const sch=()=>{if(!raf)raf=requestAnimationFrame(fit)};
 new MutationObserver(sch).observe(document.body,{childList:true,subtree:true});
-addEventListener('resize',sch);addEventListener('beforeprint',()=>document.querySelectorAll('.tw>table').forEach(t=>{t.style.zoom=''}));addEventListener('afterprint',sch);sch()})();
+addEventListener('resize',sch);addEventListener('scroll',sch,{passive:true});sch()})();
 </script>
 </body></html>
