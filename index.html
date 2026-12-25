@@ -236,7 +236,7 @@ html.kbd.kbo #md .mb{max-height:calc(var(--vvh,100dvh) - 8px);padding-bottom:cal
 
 .cmk.fd,.cmk.fd svg{color:#dc2626!important}.cmk.fd svg *{stroke:#dc2626}
 #md .ovc{background:var(--bg);border-radius:10px;padding:14px 16px}#md .ovc h3{margin:0 0 8px;font-size:16px}#md .ovr{display:flex;justify-content:space-between;margin:6px 0}#md .ovc p{margin:8px 0 0;font-weight:600}#md .ovx{color:#991b1b}
-#md h4{margin:20px 0 10px;font-size:15px}#md .ovg,#md .ovb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 16px}#md .ovb{margin-top:14px}#md .ovb .b{width:100%;margin:0;justify-content:center}
+#md h4{margin:20px 0 10px;font-size:15px}#md .ovp{margin-top:14px}#md .ovg>div:has(select){grid-column:1/-1}#md .ovg,#md .ovb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 16px}#md .ovb{margin-top:14px}#md .ovb .b{width:100%;margin:0;justify-content:center}
 </style></head><body>
 <div id="auth-gate" role="dialog" aria-modal="true" aria-labelledby="auth-title">
  <div id="auth-card"><div style="font-size:34px;margin-bottom:10px">🚚</div><h1 id="auth-title">Distribusi Material</h1><p>Masuk menggunakan akun Google yang telah diizinkan.</p>
@@ -370,13 +370,18 @@ function cekOver(po,ton,old){const p=S.pos.find(x=>x.no===po);if(!p||!+p.nilai)r
  return confirm(info+'\nTetap simpan? Selesaikan lewat tombol Kelebihan.')}
 const overPO=p=>r2(Math.max(0,st(p.no).real-(+p.nilai||0)));
 const sisaPO=p=>r2((+p.nilai||0)-st(p.no).real);
-function bolehKeluar(no,q){const tagih=invs(no).reduce((a,x)=>a+(+x.qty||0),0);if(tagih>st(no).real-q+.001){alert('Invoice PO '+no+' menagih '+N(tagih,2)+', lebih besar dari sisa realisasi setelah dipindah. Perbaiki atau hapus invoice itu dulu.');return false}return true}
+const tagihan=no=>invs(no).reduce((a,x)=>a+(+x.qty||0),0);
+function bolehKeluar(no,q){const lunas=invs(no).filter(x=>x.status==='Lunas').reduce((a,x)=>a+(+x.qty||0),0);if(lunas>st(no).real-q+.001){alert('Invoice PO '+no+' yang sudah LUNAS mencakup tonase ini, jadi tidak bisa dipindah.');return false}return true}
+function potongInv(no,to){let l=r2(tagihan(no)-st(no).real),m='';invs(no).slice().reverse().forEach(x=>{if(l<=0||x.status==='Lunas')return;const c=Math.min(l,+x.qty||0);if(!c)return;x.qty=r2(x.qty-c);(x.adj=x.adj||[]).push({to,c});l=r2(l-c);m+=' Invoice '+x.no+' jadi '+N(x.qty,2)+'.'});return m}
+function pulihInv(no,to){invs(no).forEach(x=>{(x.adj||[]).filter(d=>d.to===to).forEach(d=>{const c=Math.min(d.c,r2(st(no).real-tagihan(no)));if(c>0)x.qty=r2(+x.qty+c)});if(x.adj)x.adj=x.adj.filter(d=>d.to!==to)})}
 function pindah(src,to,q){let sisa=r2(q);poRows(src).reverse().forEach((x,i)=>{if(sisa<=0||prdPaid(x.tgl))return;const t=+x.ton,asal=x.asal||src;
   if(t<=sisa){x.po=to;x.asal=asal;sisa=r2(sisa-t);return}
   const n={...x,id:Date.now()+i,po:to,asal:src,pecah:x.id,ton:sisa};x.ton=r2(t-sisa);if(x.gross!=null){x.gross=r2(x.gross-sisa);n.gross=r2((+x.tare||0)+sisa)}S.rows.push(n);sisa=0});return r2(q-sisa)}
 function ketPO(no){const p=S.pos.find(x=>x.no===no)||{},m={},k={};S.rows.forEach(x=>{if(!x.asal||x.asal===x.po)return;if(x.po===no)m[x.asal]=r2((m[x.asal]||0)+ +x.ton);if(x.asal===no)k[x.po]=r2((k[x.po]||0)+ +x.ton)});
- return [p.induk?'PO Susulan dari '+p.induk:'',...(p.adds||[]).map(a=>'Addendum '+a.no+' +'+N(a.qty,2)),...Object.entries(m).map(([a,v])=>'Terima '+N(v,2)+' dari '+a),...Object.entries(k).map(([a,v])=>'Dialihkan '+N(v,2)+' ke '+a)].filter(Boolean).join('; ')}
+ return [p.induk?'PO Susulan dari '+p.induk:'',...Object.entries(m).map(([a,v])=>'Terima '+N(v,2)+' dari '+a),...Object.entries(k).map(([a,v])=>'Dialihkan '+N(v,2)+' ke '+a)].filter(Boolean).join('; ')}
 function migCo(){S.pos.forEach(p=>{(p.co||[]).forEach(c=>{if(S.pos.some(x=>x.no===c.to))pindah(p.no,c.to,c.qty)});if(p.co){delete p.co;persist()}})}
+let ovM=0;
+function ovPilih(v){ovM=+v;document.querySelectorAll('#md .ovp').forEach((d,i)=>d.hidden=i!==ovM)}
 function mOver(no){const p=S.pos.find(x=>x.no===no);if(!p)return;const re=st(no).real,over=overPO(p),u=E(p.sat||'Ton'),a=E(no),
  lain=p.induk?[]:S.pos.filter(x=>x.no!==no&&!x.induk&&sisaPO(x)>0&&x.kons===p.kons&&(!p.mat||!x.mat||x.mat===p.mat)),
  ke=[...new Set(S.rows.filter(x=>x.asal===no&&x.po!==no).map(x=>x.po))];
@@ -385,20 +390,21 @@ function mOver(no){const p=S.pos.find(x=>x.no===no);if(!p)return;const re=st(no)
  aksi=t=>`<div class="ovb"><button class="b">${t}</button><button type="button" class="b g" onclick="closeM()">Batal</button></div>`,
  brs=(l,v)=>`<div class="ovr"><span>${l}</span><b>${v}</b></div>`;
  openM('Kelebihan Tonase '+a,`<div class="ovc"><h3>Kelebihan tonase PO ${a}</h3>${brs('Nilai PO:',N(+p.nilai||0,2)+' '+u)}${brs('Terealisasi:',N(re,2)+' '+u)}<p class="${over?'ovx':''}">Kelebihan ${N(over,2)} ${u} (batas toleransi ${N(poBatas(p),2)})</p></div>
- <form class="ovs" onsubmit="return ovAdd(event,'${a}')"><h4>1. Addendum (naikkan batas PO ini)</h4><div class="ovg"><div><label>No. Addendum</label><input name="no" placeholder="Isi nomor..." required></div>${tg}${jml('Tambahan',over)}</div>${aksi('Simpan')}</form>
- <h4>2. PO Susulan (khusus kelebihan)</h4>${over&&!p.induk?`<form class="ovs" onsubmit="return ovSus(event,'${a}')"><div class="ovg"><div><label>No. PO Susulan</label><input name="no" placeholder="Isi nomor PO..." required></div>${tg}${jml('Kuota',over)}</div>${aksi('Simpan')}</form>`:`<p>${p.induk?'PO ini sudah PO Susulan.':'Tidak ada kelebihan.'}</p>`}
- <h4>3. Carry Over ke PO reguler</h4>${over&&lain.length?`<form class="ovs" onsubmit="return ovCo(event,'${a}')"><div class="ovg"><div><label>PO tujuan</label><select name="to" data-ss="1" required>${lain.map(x=>`<option value="${E(x.no)}">${E(x.no)} (kuota ${N(sisaPO(x),2)})</option>`).join('')}</select></div>${jml('Jumlah',Math.min(over,sisaPO(lain[0])))}</div>${aksi('Alihkan')}</form>`:`<p>${over?'Tidak ada PO reguler (customer dan material sama) yang masih punya kuota.':'Tidak ada kelebihan.'}</p>`}
+ <div style="margin-top:16px"><label>Metode penanganan</label><select data-ss="1" onchange="ovPilih(this.value)">${['Addendum (naikkan batas PO ini)','PO Susulan (khusus kelebihan)','Carry Over ke PO reguler'].map((t,i)=>`<option value="${i}"${i===ovM?' selected':''}>${t}</option>`).join('')}</select></div>
+ <div class="ovp"${ovM===0?'':' hidden'}><form class="ovs" onsubmit="return ovAdd(event,'${a}')"><div class="ovg"><div><label>No. Addendum</label><input name="no" placeholder="Isi nomor..." required></div>${tg}${jml('Tambahan',over)}</div>${aksi('Simpan')}</form></div>
+ <div class="ovp"${ovM===1?'':' hidden'}>${over&&!p.induk?`<form class="ovs" onsubmit="return ovSus(event,'${a}')"><div class="ovg"><div><label>No. PO Susulan</label><input name="no" placeholder="Isi nomor PO..." required></div>${tg}${jml('Kuota',over)}</div>${aksi('Simpan')}</form>`:`<p>${p.induk?'PO ini sudah PO Susulan.':'Tidak ada kelebihan.'}</p>`}</div>
+ <div class="ovp"${ovM===2?'':' hidden'}>${over&&lain.length?`<form class="ovs" onsubmit="return ovCo(event,'${a}')"><div class="ovg"><div><label>PO tujuan</label><select name="to" data-ss="1" required>${lain.map(x=>`<option value="${E(x.no)}">${E(x.no)} (kuota ${N(sisaPO(x),2)})</option>`).join('')}</select></div>${jml('Jumlah',Math.min(over,sisaPO(lain[0])))}</div>${aksi('Alihkan')}</form>`:`<p>${over?'Tidak ada PO reguler (customer dan material sama) yang masih punya kuota.':'Tidak ada kelebihan.'}</p>`}</div>
  ${hist?'<h4>Riwayat</h4><ul>'+hist+'</ul>':''}`)}
 function ovDone(no,m){persist();fin(m);mOver(no)}
 const ovF=ev=>{ev.preventDefault();return Object.fromEntries(new FormData(ev.target))};
 function ovAdd(ev,no){const f=ovF(ev),p=S.pos.find(x=>x.no===no),q=r2(+f.qty);if(!(q>0))return false;(p.adds=p.adds||[]).push({no:f.no.trim(),tgl:f.tgl,qty:q});if(p.nilai0==null)p.nilai0=+p.nilai||0;p.nilai=r2((+p.nilai||0)+q);ovDone(no,'Addendum tersimpan');return false}
 function ovSus(ev,no){const f=ovF(ev),p=S.pos.find(x=>x.no===no),n=f.no.trim(),k=r2(+f.qty),q=Math.min(k,overPO(p));if(!n||S.pos.some(x=>x.no===n))return toast('No PO sudah ada'),false;if(!(q>0)||!bolehKeluar(no,q))return false;
- const c={...p,no:n,induk:no,tglpo:f.tgl,nilai:k,tol:0};['adds','nilai0','foto','fh','oh','ofh','co'].forEach(x=>delete c[x]);S.pos.push(c);if(!pindah(no,n,q)){S.pos.pop();return toast('Tiket ada di periode yang sudah dibayar'),false}ovDone(no,'PO Susulan '+n+' tersimpan, siap ditagih');return false}
-function ovCo(ev,no){const f=ovF(ev),p=S.pos.find(x=>x.no===no),t=S.pos.find(x=>x.no===f.to),q=r2(+f.qty);if(!t||!(q>0))return false;const maks=Math.min(overPO(p),sisaPO(t));if(q>maks)return toast('Maksimal '+N(maks,2)),false;if(!bolehKeluar(no,q))return false;const j=pindah(no,t.no,q);if(!j)return toast('Tiket ada di periode yang sudah dibayar'),false;ovDone(no,N(j,2)+' dialihkan ke '+t.no);return false}
+ const c={...p,no:n,induk:no,tglpo:f.tgl,nilai:k,tol:0};['adds','nilai0','foto','fh','oh','ofh','co'].forEach(x=>delete c[x]);S.pos.push(c);if(!pindah(no,n,q)){S.pos.pop();return toast('Tiket ada di periode yang sudah dibayar'),false}ovDone(no,'PO Susulan '+n+' tersimpan.'+potongInv(no,n));return false}
+function ovCo(ev,no){const f=ovF(ev),p=S.pos.find(x=>x.no===no),t=S.pos.find(x=>x.no===f.to),q=r2(+f.qty);if(!t||!(q>0))return false;const maks=Math.min(overPO(p),sisaPO(t));if(q>maks)return toast('Maksimal '+N(maks,2)),false;if(!bolehKeluar(no,q))return false;const j=pindah(no,t.no,q);if(!j)return toast('Tiket ada di periode yang sudah dibayar'),false;ovDone(no,N(j,2)+' dialihkan ke '+t.no+'.'+potongInv(no,t.no));return false}
 function ovDel(no,i){if(!confirm('Batalkan addendum ini?'))return;const p=S.pos.find(x=>x.no===no),d=p.adds.splice(i,1)[0];p.nilai=r2(p.nilai-d.qty);ovDone(no,'Addendum dibatalkan')}
-function ovBack(no,t){const L=S.rows.filter(x=>x.asal===no&&x.po===t);if(!confirm('Kembalikan tiket ke PO '+no+'?')||!bolehKeluar(t,L.reduce((a,x)=>a+ +x.ton,0)))return;if(L.some(x=>prdPaid(x.tgl)))return toast('Periode sudah dibayar');
+function ovBack(no,t){const L=S.rows.filter(x=>x.asal===no&&x.po===t);if(!confirm('Kembalikan tiket ke PO '+no+'?'))return;if(tagihan(t)>st(t).real-L.reduce((a,x)=>a+ +x.ton,0)+.001)return alert('PO '+t+' sudah dibuatkan invoice. Hapus atau perbaiki invoice itu dulu.');if(L.some(x=>prdPaid(x.tgl)))return toast('Periode sudah dibayar');
  L.forEach(x=>{const o=x.pecah&&S.rows.find(y=>y.id===x.pecah&&y.po===no);if(o){o.ton=r2(+o.ton+ +x.ton);if(o.gross!=null)o.gross=r2(+o.gross+ +x.ton);S.rows.splice(S.rows.indexOf(x),1)}else{x.po=no;delete x.asal}});
- const c=S.pos.find(x=>x.no===t);if(c&&c.induk===no&&!S.rows.some(x=>x.po===t))S.pos.splice(S.pos.indexOf(c),1);ovDone(no,'Tiket dikembalikan')}
+ const c=S.pos.find(x=>x.no===t);if(c&&c.induk===no&&!S.rows.some(x=>x.po===t))S.pos.splice(S.pos.indexOf(c),1);pulihInv(no,t);ovDone(no,'Tiket dikembalikan')}
 function poStat(p){if(!p)return null;const s=st(p.no),u=pu(p).toLowerCase(),nl=+p.nilai||0,re=s.real,sisa=Math.round((nl-re)*100)/100,tg=(c,t)=>`<span class="tag" style="background:${c[0]};color:${c[1]}">${t}</span>`;
  if(!nl)return {pre:'PO: ',txt:'',tag:tg(['#e5e7eb','#374151'],'Nilai PO belum diisi')};
  const kt=ketPO(p.no),pct=' ('+N(re/nl*100,1)+'%)'+(kt?' | '+E(kt):''),pr='PO: '+N(re,2)+' '+u+' ';
