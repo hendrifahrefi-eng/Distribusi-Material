@@ -353,7 +353,7 @@ function tInfo(){const L=infList();return `<p class="cnt">${fqi?`Menampilkan ${L
 const dKey=t=>{if(!t)return'';const a=t.split('-'),d=fd(t),n=(+a[2])+'-'+(+a[1])+'-'+a[0];return [t,d,d.replace(/-/g,'/'),d.replace(/-/g,'.'),n,n.replace(/-/g,'/'),tglId(t)].join(' ')};
 function tbl(){return tblRaw().replace(/<td ([^>]*)>-<\/td>/g,'<td data-e="1" $1>-</td>')}
 let rsk='tgl',rsd=-1;
-const RSK=[['tgl','Tanggal'],['do','No.Tiket'],['kend','No.Polisi'],['supir','Supir'],['armada','Armada'],['mat','Material'],['sat','Sat'],['gross','Gross'],['tare','Tare'],['ton','Netto'],['jout','Jam (Out)'],['jin','Jam (In)']];
+const RSK=[['tgl','Tanggal'],['do','No.Tiket'],['kend','No.Polisi'],['supir','Supir'],['armada','Armada'],['mat','Material'],['sat','Sat'],['gross','Gross'],['tare','Tare'],['ton','Netto'],['jin','Jam (In)'],['jout','Jam (Out)']];
 function rCmp(a,b){const k=rsk,num=k==='gross'||k==='tare'||k==='ton';let c;
  if(num){const x=a[k]==null||a[k]===''?null:+a[k],y=b[k]==null||b[k]===''?null:+b[k];if(x===null&&y!==null)return 1;if(y===null&&x!==null)return -1;c=(x||0)-(y||0)}
  else if(k==='tgl')c=a.tgl.localeCompare(b.tgl);
@@ -423,7 +423,7 @@ function tblRaw(){const q=fq.toLowerCase(),r0=S.rows.filter(x=>(!fp||x.po===fp)&
  const G3t=gl(r.map(x=>x.sat||'Ton')),hasH=r.some(x=>x.hilang),dupc={};S.rows.forEach(x=>{const k=String(x.do||'').trim().toLowerCase();if(k&&!x.pecah)dupc[k]=(dupc[k]||0)+1});const us=[...new Set(r.map(x=>String(x.sat||'Ton').toLowerCase()))],flt=!!(fq||rf1||rf2||ckf||tkf),ps=poStat(S.pos.find(x=>x.no===fp)),
   fs=((flt&&ps)?'<p style="margin:0 0 4px">'+ps.pre+ps.txt+' '+ps.tag+'</p>':'')+'<p style="margin-bottom:8px">'+(flt?'Menampilkan ':'')+r.length+' pengiriman'+(us.length<=1?', '+N(r.reduce((a,x)=>a+ +x.ton,0),2)+' '+(us[0]||'ton'):'')+((!flt&&ps)?' '+ps.txt+' '+ps.tag:'')+'</p>';
  const p=S.pos.find(x=>x.no===fp),inf=p?`<p style="margin-bottom:4px">${[p.kons&&'Customer: <b>'+E(p.kons)+'</b>',p.supplier&&'Suplier: <b>'+E(p.supplier)+'</b>',(p.lmuat||p.lbongkar)&&E(p.lmuat||'-')+' → '+E(p.lbongkar||'-'),p.jarak&&N(p.jarak)+' km',poInfo(p).a&&E(poInfo(p).a),poInfo(p).per].filter(Boolean).join(' | ')}</p>`:'';
- return inf+fs+ckBar(ckf,'ckSet',r0,tkf,'tkSet')+`<table><tr>${sth('tgl','Tanggal')}${sth('do','No.Tiket')}${sth('kend','No.Polisi')}${sth('supir','Supir')}${sth('armada','Armada')}${sth('mat','Material')}${sth('sat','Sat')}${sth('gross',G3t[0])}${sth('tare',G3t[1])}${sth('ton','Netto')}${sth('jout','Jam (Out)')}${sth('jin','Jam (In)')}<th>Status Tiket</th><th>Cek Tiket</th><th></th></tr>${r.map(x=>`<tr><td data-l="Tanggal">${fd(x.tgl)}</td><td data-l="No.Tiket"><span><span ${dupc[String(x.do||'').trim().toLowerCase()]>1?'class="tag dup"':''}>${E(x.do)}</span>${x.asal&&x.asal!==x.po?` <small>(dari ${E(x.asal)})</small>`:''}${x.foto?camBtn('row',x.id,x.fdup):''}</span></td><td data-l="No.Polisi">${E(x.kend)}</td><td data-l="Supir">${E(x.supir||'-')}</td><td data-l="Armada">${E(x.armada||'-')}</td><td data-l="Material">${E(x.mat||'-')}</td><td data-l="Sat">${E(x.sat||'Ton')}</td><td class="n" data-l="${G3t[0]}">${x.gross==null?'-':N(x.gross,2)}</td><td class="n" data-l="${G3t[1]}">${x.tare==null?'-':N(x.tare,2)}</td><td class="n" data-l="Netto">${N(x.ton,2)}</td><td data-l="Jam (Out)">${E(x.jout||'-')}</td><td data-l="Jam (In)">${E(x.jin||'-')}</td><td data-l="Status Tiket">${stTk(x)}</td><td data-l="Cek Tiket">${ckBtn(x)}</td><td><button class="b bl s" onclick="mKirim(${x.id})">Edit</button> <button class="b r s" onclick="dl(this,()=>dr(${x.id}))">Hapus</button></td></tr>`).join('')||'<tr><td colspan="15">Belum ada data</td></tr>'}</table><p style="margin-top:8px">${r.length} baris | Netto ${N(r.reduce((a,x)=>a+ +x.ton,0),2)}</p>`}
+ return inf+fs+ckBar(ckf,'ckSet',r0,tkf,'tkSet')+`<table><tr>${sth('tgl','Tanggal')}${sth('do','No.Tiket')}${sth('kend','No.Polisi')}${sth('supir','Supir')}${sth('armada','Armada')}${sth('mat','Material')}${sth('sat','Sat')}${sth('gross',G3t[0])}${sth('tare',G3t[1])}${sth('ton','Netto')}${sth('jin','Jam (In)')}${sth('jout','Jam (Out)')}<th>Status Tiket</th><th>Cek Tiket</th><th></th></tr>${r.map(x=>`<tr><td data-l="Tanggal">${fd(x.tgl)}</td><td data-l="No.Tiket"><span><span ${dupc[String(x.do||'').trim().toLowerCase()]>1?'class="tag dup"':''}>${E(x.do)}</span>${x.asal&&x.asal!==x.po?` <small>(dari ${E(x.asal)})</small>`:''}${x.foto?camBtn('row',x.id,x.fdup):''}</span></td><td data-l="No.Polisi">${E(x.kend)}</td><td data-l="Supir">${E(x.supir||'-')}</td><td data-l="Armada">${E(x.armada||'-')}</td><td data-l="Material">${E(x.mat||'-')}</td><td data-l="Sat">${E(x.sat||'Ton')}</td><td class="n" data-l="${G3t[0]}">${x.gross==null?'-':N(x.gross,2)}</td><td class="n" data-l="${G3t[1]}">${x.tare==null?'-':N(x.tare,2)}</td><td class="n" data-l="Netto">${N(x.ton,2)}</td><td data-l="Jam (In)">${E(x.jin||'-')}</td><td data-l="Jam (Out)">${E(x.jout||'-')}</td><td data-l="Status Tiket">${stTk(x)}</td><td data-l="Cek Tiket">${ckBtn(x)}</td><td><button class="b bl s" onclick="mKirim(${x.id})">Edit</button> <button class="b r s" onclick="dl(this,()=>dr(${x.id}))">Hapus</button></td></tr>`).join('')||'<tr><td colspan="15">Belum ada data</td></tr>'}</table><p style="margin-top:8px">${r.length} baris | Netto ${N(r.reduce((a,x)=>a+ +x.ton,0),2)}</p>`}
 
 /* ===== Cek tiket asli & penanda awal periode ===== */
 let ckf='',shck='',tkf='',shtk='';
@@ -530,7 +530,7 @@ const arTL=()=>`<button type="button" class="ab ab-tl" onclick="fotoAr('c')" tit
 const arBR=()=>`<button type="button" class="ab ab-br" onclick="fotoAr('l')" title="${fotoArea==='l'?'Perkecil area foto':'Perbesar area foto (60%)'}" aria-label="${fotoArea==='l'?'Perkecil area foto':'Perbesar area foto (60%)'}">${AR_I}<span>Area${fotoArea==='l'?' 60%':''}</span></button>`;
 function fotoAr(k){if(k==='c'){if(fotoArea==='c')fotoArea=fotoPrev;else{fotoPrev=fotoArea;fotoArea='c'}}else fotoArea=fotoArea==='l'?'n':'l';fotoUI()}
 function fotoApply(b){const c=fotoArea==='c';b.classList.toggle('st',!!(fotoCur&&!fotoChg)&&!c);b.dataset.fa=fotoArea;const f=b.closest('form');if(f){f.classList.add('hasfb');f.dataset.fa=fotoArea}}
-function fotoUI(){const b=$('#fb');if(!b)return;fotoApply(b);
+function fotoUI(){const b=$('#fb');if(!b)return;fotoApply(b);queueMicrotask(tgOCR);
  const cam='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg>';
  const inp='';
  if(fotoArea==='c'){b.innerHTML=`<div class="fo fc"><button type="button" class="ab" onclick="fotoAr('c')" title="Tampilkan area foto" aria-label="Tampilkan area foto">${AR_I}<span>Area</span></button><span>${fotoCur?'Foto tersimpan (area disembunyikan)':fotoLbl+' (area disembunyikan)'}</span></div>`;return}
@@ -579,7 +579,7 @@ function mKirim(id){if(!id&&!fp)return toast('Pilih No.PO dulu pada kolom di ata
  <div><label>Armada</label><input type='text' id='arm_v' value='${E(av)}' readonly tabindex='-1' placeholder='Terisi dari No.Polisi'><input type='hidden' name='armada' value='${E(av)}'><input type='hidden' name='kepem' value='${E(kv)}'></div>
  <div><label>Material</label>${pm?lk('mat',pm):selS('mat',v('mat'),D.mat.map(x=>x.mat),'Pilih Material','autoM(this)','','mat')}</div>
  <div><label>Sat</label>${ps?lk('sat',ps):selS('sat',e?e.sat||'Ton':'',D.sat,'Pilih Sat','vmTog(this.form)','','sat')}</div>
- ${F(G3[0],'gross',e&&e.gross!=null?e.gross:'',`inputmode='decimal' autocomplete='off' oninput="this.value=this.value.replace(/,/g,'.').replace(/[^0-9.]/g,'').replace(/([.].*)[.]/g,'$1')" ${lg?'':'required'}`)}${F(G3[1],'tare',e&&e.tare!=null?e.tare:'',`inputmode='decimal' autocomplete='off' oninput="this.value=this.value.replace(/,/g,'.').replace(/[^0-9.]/g,'').replace(/([.].*)[.]/g,'$1')" ${lg?'':'required'}`)}${F('Netto (otomatis)','ton',e?e.ton:'',`type='text' readonly tabindex='-1' placeholder='${G3[0]} − ${G3[1]}'`)}${F('Jam (Out)','jout',v('jout'),`type='time'`)}${F('Jam (In)','jin',v('jin'),`type='time'`)}
+ ${F(G3[0],'gross',e&&e.gross!=null?e.gross:'',`inputmode='decimal' autocomplete='off' oninput="this.value=this.value.replace(/,/g,'.').replace(/[^0-9.]/g,'').replace(/([.].*)[.]/g,'$1')" ${lg?'':'required'}`)}${F(G3[1],'tare',e&&e.tare!=null?e.tare:'',`inputmode='decimal' autocomplete='off' oninput="this.value=this.value.replace(/,/g,'.').replace(/[^0-9.]/g,'').replace(/([.].*)[.]/g,'$1')" ${lg?'':'required'}`)}${F('Netto (otomatis)','ton',e?e.ton:'',`type='text' readonly tabindex='-1' placeholder='${G3[0]} − ${G3[1]}'`)}${F('Jam (In)','jin',v('jin'),`type='time'`)}${F('Jam (Out)','jout',v('jout'),`type='time'`)}
  </div><div class='row mf nofix'><button class='b'>Simpan</button><button type='button' class='b g' onclick='closeM()'>Batal</button></div></form>`);vmTog($('#md form'))}
 V.mst=function(){const D=mst(),T=[['unit','Armada'],['sopir','Sopir'],['mat','Material'],['sup','Suplier'],['cus','Customer'],['lm','Lokasi Muat'],['lb','Lokasi Bongkar'],['akt','Aktifitas']];
  if(!T.some(x=>x[0]===mt))mt='unit';
@@ -955,8 +955,8 @@ function pdfHari(tg){
   const info=[[pp.no||po,pp.supplier||'-',pp.kons||'-',pp.lmuat||'-',pp.lbongkar||'-',pp.jarak?N(pp.jarak)+' km':'-',[pp.aktif,ketPO(po)].filter(Boolean).join('. ')||'-']];
   d.autoTable(tx({startY:y,margin:{left:14,right:14},tableWidth:182,styles:{fontSize:6.2,cellPadding:1.6,overflow:'linebreak',valign:'middle',textColor:[23,33,43]},headStyles:{fontSize:6.2,halign:'center'},head:[['No. PO','Suplier','Customer','Lokasi Muat','Lokasi Bongkar','Jarak','Aktifitas']],body:info,columnStyles:{0:{cellWidth:19},1:{cellWidth:25},2:{cellWidth:25},3:{cellWidth:27},4:{cellWidth:27},5:{cellWidth:15,halign:'center'},6:{cellWidth:44}}}));
   y=d.lastAutoTable.finalY+7;d.setFont('helvetica','bold');d.setFontSize(9);d.setTextColor(15,118,110);d.text('RINCIAN PENGIRIMAN \u2014 '+po,14,y);y+=3;
-  const body=g.map(q=>[++no,q.do||'-',q.kend||'-',q.supir||'-',q.mat||'-',(q.gross==null?'-':N(q.gross,2))+' / '+(q.tare==null?'-':N(q.tare,2)),N(q.ton,2),q.jout||'-',q.jin||'-']);
-  d.autoTable(tx({startY:y,margin:{left:14,right:14},tableWidth:182,styles:{fontSize:6.7,cellPadding:1.5,overflow:'linebreak',valign:'middle',textColor:[23,33,43],minCellHeight:7},headStyles:{halign:'center',valign:'middle'},head:[['No','No. Tiket','No. Polisi','Supir','Material','Gross / Tare','Netto','Jam Out','Jam In']],body,
+  const body=g.map(q=>[++no,q.do||'-',q.kend||'-',q.supir||'-',q.mat||'-',(q.gross==null?'-':N(q.gross,2))+' / '+(q.tare==null?'-':N(q.tare,2)),N(q.ton,2),q.jin||'-',q.jout||'-']);
+  d.autoTable(tx({startY:y,margin:{left:14,right:14},tableWidth:182,styles:{fontSize:6.7,cellPadding:1.5,overflow:'linebreak',valign:'middle',textColor:[23,33,43],minCellHeight:7},headStyles:{halign:'center',valign:'middle'},head:[['No','No. Tiket','No. Polisi','Supir','Material','Gross / Tare','Netto','Jam In','Jam Out']],body,
    foot:[[{content:'Subtotal '+g.length+' ritase',colSpan:6,styles:{halign:'right'}},N(g.reduce((a,q)=>a+ +q.ton,0),2),{content:'',colSpan:2}]],showFoot:'lastPage',
    columnStyles:{0:{cellWidth:8,halign:'center'},1:{cellWidth:20},2:{cellWidth:21},3:{cellWidth:25},4:{cellWidth:24},5:{cellWidth:24,halign:'right'},6:{cellWidth:17,halign:'right'},7:{cellWidth:21,halign:'center'},8:{cellWidth:22,halign:'center'}}}));
   y=d.lastAutoTable.finalY+9;
@@ -1081,7 +1081,7 @@ function pdfPO(no,d0){if(!window.jspdf)return toast('Pustaka PDF belum termuat (
  info.forEach((a,i)=>{d.setTextColor(102,114,127);d.text(a[0],14,89+i*6);d.setTextColor(23,33,43);d.setFont('helvetica','bold');d.text(a[1],70,89+i*6);d.setFont('helvetica','normal')});
  const r=[...s.r].sort((a,b)=>a.tgl.localeCompare(b.tgl)||a.id-b.id);
  d.setFont('helvetica','bold');d.setFontSize(11);d.setTextColor(15,118,110);d.text('Rincian Pengiriman',14,135);
- d.autoTable({...TS,startY:140,styles:{fontSize:7,cellPadding:1.8},head:[['No','Tanggal','No Tiket','No Polisi','Supir','Armada','Material','Sat',...gl(r.map(q=>q.sat||'Ton')),'Out','In']],body:r.map((x,i)=>[i+1,fd(x.tgl),x.do,x.kend,x.supir||'',x.armada||'',x.mat||'',x.sat||'Ton',x.gross==null?'':N(x.gross,2),x.tare==null?'':N(x.tare,2),N(x.ton,2),x.jout||'',x.jin||'']),foot:[['','','','','','','','TOTAL','','',N(s.real,2),'','']],showFoot:'lastPage',columnStyles:{8:{halign:'right'},9:{halign:'right'},10:{halign:'right'}},didDrawPage:()=>{}});
+ d.autoTable({...TS,startY:140,styles:{fontSize:7,cellPadding:1.8},head:[['No','Tanggal','No Tiket','No Polisi','Supir','Armada','Material','Sat',...gl(r.map(q=>q.sat||'Ton')),'In','Out']],body:r.map((x,i)=>[i+1,fd(x.tgl),x.do,x.kend,x.supir||'',x.armada||'',x.mat||'',x.sat||'Ton',x.gross==null?'':N(x.gross,2),x.tare==null?'':N(x.tare,2),N(x.ton,2),x.jin||'',x.jout||'']),foot:[['','','','','','','','TOTAL','','',N(s.real,2),'','']],showFoot:'lastPage',columnStyles:{8:{halign:'right'},9:{halign:'right'},10:{halign:'right'}},didDrawPage:()=>{}});
  if(!d0){foot(d);saveBlob(d.output('blob'),'Laporan_'+no.replace(/\W+/g,'_')+'_'+today()+'.pdf')}}
 function pdfDash(no,d0){if(!window.jspdf)return toast('Pustaka PDF belum termuat (cek internet)');const s=st(no||S.cur),p=s.p,done=s.real>=p.nilai&&p.nilai>0;
  const d=d0||newDoc('DASHBOARD PENCAPAIAN PO',dmt(p.no),'No. PO: '+p.no+'   |   Konsumen: '+(p.kons||'-'),'Update: '+fd(today()));
@@ -1146,13 +1146,13 @@ function pdfJatuhTempo(poNo=''){
  foot(d);saveBlob(d.output('blob'),'Laporan_Jatuh_Tempo_Invoice'+(poNo?'_PO_'+poNo.replace(/\W+/g,'_'):'_Semua_PO')+'_'+today()+'.pdf')
 }
 function exXold(){if(!window.XLSX)return toast('Pustaka Excel belum termuat');const wb=XLSX.utils.book_new();
- XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['DATA PENGIRIMAN MATERIAL'],[],[],['Tanggal','No PO','No Tiket','No Polisi','Supir','Armada','Material','Sat','Gross','Tare','Netto','Jam Out','Jam In','Ket'],...S.rows.map(x=>[fd(x.tgl),x.po,x.do,x.kend,x.supir||'',x.armada||'',x.mat||'',x.sat||'Ton',x.gross==null?'':x.gross,x.tare==null?'':x.tare,x.ton,x.jout||'',x.jin||'',x.hilang?'Hilang':''])]),'Data');
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['DATA PENGIRIMAN MATERIAL'],[],[],['Tanggal','No PO','No Tiket','No Polisi','Supir','Armada','Material','Sat','Gross','Tare','Netto','Jam In','Jam Out','Ket'],...S.rows.map(x=>[fd(x.tgl),x.po,x.do,x.kend,x.supir||'',x.armada||'',x.mat||'',x.sat||'Ton',x.gross==null?'':x.gross,x.tare==null?'':x.tare,x.ton,x.jin||'',x.jout||'',x.hilang?'Hilang':''])]),'Data');
  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['','REKAP SEMUA PO'],[],[],[],['','No PO','Konsumen','','Nilai PO (Ton)','Terealisasi','Sisa','Progres','Rata2/Hari','Estimasi (Hari)','Kirim Terakhir','Status','Nomor Invoice','Tanggal Invoice'],...S.pos.map(p=>{const s=st(p.no);return ['',p.no,p.kons,'',p.nilai,s.real,s.sisa,s.prog,s.avg,s.est,fd(s.last),s.stt,(invs(p.no).slice(-1)[0]||{}).no||'',invs(p.no).length?invTgl(p.no):'']})]),'Rekap');
  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Tanggal PO','No PO','Suplier','Customer','Lokasi Muat','Lokasi Bongkar','Jarak (Km)','Jenis Aktifitas'],...S.pos.map(p=>[p.tglpo?fd(p.tglpo):'',p.no,p.supplier||'',p.kons,p.lmuat||'',p.lbongkar||'',p.jarak||0,p.aktif||''])]),'Informasi Umum');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['No.Polisi','Nama Sopir','Armada'],...mst().unit.map(u=>[u.kend,u.supir,u.armada])]),'Master Armada');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Material','Sat'],...mst().mat.map(m=>[m.mat,m.sat])]),'Master Material');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['No.Invoice','Tanggal','No.PO','Qty','Harga Satuan','PPN %','Total','Status','Keterangan'],...(S.inv||[]).map(x=>[x.no,fd(x.tgl),x.po,x.qty,x.harga,x.ppn,ivT(x).t,x.status,x.ket||''])]),'Invoice');const o=XLSX.write(wb,{bookType:'xlsx',type:'array'});saveBlob(new Blob([o],{type:'application/octet-stream'}),'Distribusi_Material_'+today()+'.xlsx')}
 const rd=(f,fn)=>{const r=new FileReader();r.onload=()=>fn(r.result);f.files[0]&&(f.name_=f.files[0].name,fn.bin?r.readAsArrayBuffer(f.files[0]):r.readAsText(f.files[0]));f.value=''};
 function imXold(f){if(!window.XLSX)return toast('Pustaka Excel belum termuat');const fl=f.files[0],mode=f.dataset.mode||'merge';if(!fl)return;const r=new FileReader();r.onload=()=>{try{const wb=XLSX.read(r.result,{type:'array'}),g=n=>XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''});
  const dt=v=>typeof v==='number'?ser(Math.floor(v)):/^\d{2}-\d{2}-\d{4}$/.test(v)?fd(v):/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';
- const G=g('Data'),nw=String((G[3]||[])[4]||'').toLowerCase().includes('supir'),hg=(G[3]||[]).some(v=>String(v).toLowerCase()==='gross'),o2=hg?2:0,nn=v=>v===''||v==null||isNaN(+v)?null:+v;const rows=G.slice(4).filter(x=>dt(x[0])&&x[1]).map((x,i)=>nw?({id:Date.now()+i,tgl:dt(x[0]),po:String(x[1]).trim(),do:String(x[2]),kend:String(x[3]).trim(),supir:String(x[4]||''),armada:String(x[5]||''),mat:String(x[6]||''),sat:String(x[7]||'Ton'),gross:hg?nn(x[8]):null,tare:hg?nn(x[9]):null,ton:+x[8+o2]||0,jout:String(x[9+o2]||''),jin:String(x[10+o2]||''),hilang:String(x[11+o2]||'').trim().toLowerCase()==='hilang'}):({id:Date.now()+i,tgl:dt(x[0]),po:String(x[1]).trim(),do:String(x[2]),kend:String(x[3]).trim(),ton:+x[4]||0,lok:String(x[5]||'')}));
+ const G=g('Data'),nw=String((G[3]||[])[4]||'').toLowerCase().includes('supir'),hg=(G[3]||[]).some(v=>String(v).toLowerCase()==='gross'),o2=hg?2:0,nn=v=>v===''||v==null||isNaN(+v)?null:+v;const rows=G.slice(4).filter(x=>dt(x[0])&&x[1]).map((x,i)=>nw?({id:Date.now()+i,tgl:dt(x[0]),po:String(x[1]).trim(),do:String(x[2]),kend:String(x[3]).trim(),supir:String(x[4]||''),armada:String(x[5]||''),mat:String(x[6]||''),sat:String(x[7]||'Ton'),gross:hg?nn(x[8]):null,tare:hg?nn(x[9]):null,ton:+x[8+o2]||0,jin:String(x[9+o2]||''),jout:String(x[10+o2]||''),hilang:String(x[11+o2]||'').trim().toLowerCase()==='hilang'}):({id:Date.now()+i,tgl:dt(x[0]),po:String(x[1]).trim(),do:String(x[2]),kend:String(x[3]).trim(),ton:+x[4]||0,lok:String(x[5]||'')}));
  const pos=g('Rekap').slice(5).filter(x=>x[1]&&String(x[1]).toUpperCase()!=='TOTAL').map(x=>({no:String(x[1]).trim(),kons:String(x[2]||''),nilai:+x[4]||0}));
  try{g('Informasi Umum').slice(1).forEach(x=>{const p=pos.find(q=>q.no===String(x[1]).trim());if(p)Object.assign(p,{tglpo:dt(x[0]),supplier:String(x[2]||''),lmuat:String(x[4]||''),lbongkar:String(x[5]||''),jarak:+x[6]||0,aktif:String(x[7]||'')})})}catch(e){}
  rows.forEach(x=>{if(!pos.some(p=>p.no===x.po))pos.push({no:x.po,kons:'',nilai:0})});
@@ -1288,8 +1288,8 @@ async function exX(){
   const D='dd-mm-yyyy',N2='0.00';
   /* 1. Data */
   const ws1=sheet('Data','DATA PENGIRIMAN MATERIAL');
-  table(ws1,['Tanggal','No PO','No Tiket','No Polisi','Supir','Armada','Material','Sat','Gross','Tare','Netto','Jam Out','Jam In','Ket'],
-   [...S.rows].sort((a,b)=>a.tgl.localeCompare(b.tgl)||a.id-b.id).map(x=>[xDate(x.tgl),x.po,x.do,x.kend,x.supir||'',x.armada||'',x.mat||'',x.sat||'Ton',x.gross==null?'':+x.gross,x.tare==null?'':+x.tare,+x.ton,x.jout||'',x.jin||'',x.hilang?'Hilang':'']),
+  table(ws1,['Tanggal','No PO','No Tiket','No Polisi','Supir','Armada','Material','Sat','Gross','Tare','Netto','Jam In','Jam Out','Ket'],
+   [...S.rows].sort((a,b)=>a.tgl.localeCompare(b.tgl)||a.id-b.id).map(x=>[xDate(x.tgl),x.po,x.do,x.kend,x.supir||'',x.armada||'',x.mat||'',x.sat||'Ton',x.gross==null?'':+x.gross,x.tare==null?'':+x.tare,+x.ton,x.jin||'',x.jout||'',x.hilang?'Hilang':'']),
    [13.9,13.6,10.6,13.4,11,14,13,8,9.5,9.5,9.5,10.5,10.5,10],[D,0,0,0,0,0,0,0,N2,N2,N2,0,0,0]);
   /* 2. Rekap PO */
   const us=[...new Set(S.pos.map(p=>(p.sat||'Ton')))],ws2=sheet('Rekap PO','REKAP SEMUA PO');
@@ -1492,7 +1492,7 @@ function imX(f){
 
 /* ===== Menu Data Pengiriman (seluruh PO) ===== */
 let shPo='',sh1='',sh2='',shq='',shk='tgl',shd=-1;
-const SHK=[['tgl','Tanggal'],['po','No PO'],['do','No.Tiket'],['kend','No.Polisi'],['supir','Supir'],['armada','Armada'],['mat','Material'],['sat','Sat'],['gross','Gross'],['tare','Tare'],['ton','Netto'],['jout','Jam (Out)'],['jin','Jam (In)']];
+const SHK=[['tgl','Tanggal'],['po','No PO'],['do','No.Tiket'],['kend','No.Polisi'],['supir','Supir'],['armada','Armada'],['mat','Material'],['sat','Sat'],['gross','Gross'],['tare','Tare'],['ton','Netto'],['jin','Jam (In)'],['jout','Jam (Out)']];
 function shCmp(a,b){const k=shk,num=k==='gross'||k==='tare'||k==='ton';let c;
  if(num){const x=a[k]==null||a[k]===''?null:+a[k],y=b[k]==null||b[k]===''?null:+b[k];if(x===null&&y!==null)return 1;if(y===null&&x!==null)return -1;c=(x||0)-(y||0)}
  else if(k==='tgl')c=a.tgl.localeCompare(b.tgl);
@@ -1508,7 +1508,7 @@ function shSum(r){const f=!!(shPo||sh1||sh2||shq.trim()||shck||shtk),u=shUnit(r)
  return h+shExtra()}
 const shth=(k,l)=>`<th class="sh" onclick="shSort('${k}')">${l}${shk===k?(shd>0?' \u25B2':' \u25BC'):''}</th>`;
 function shTbl(r){const hasH=r.some(x=>x.hilang),ps=new Set(S.pos.map(p=>p.no)),PL=PRD();
- return `<table><tr>${SHK.map(x=>shth(x[0],x[1])).join('')}<th>Status Tiket</th><th>Cek Tiket</th><th>Awal</th><th>Akhir</th></tr>${r.map(x=>`<tr><td data-l="Tanggal">${fd(x.tgl)}</td><td data-l="No PO"><b>${E(x.po)}</b>${ps.has(x.po)?'':' <span class="tag" style="background:#fee2e2;color:#991b1b">PO dihapus</span>'}</td><td data-l="No.Tiket"><span>${E(x.do||'-')}${x.foto?camBtn('row',x.id):''}</span></td><td data-l="No.Polisi">${E(x.kend||'-')}</td><td data-l="Supir">${E(x.supir||'-')}</td><td data-l="Armada">${E(x.armada||'-')}</td><td data-l="Material">${E(x.mat||'-')}</td><td data-l="Sat">${E(x.sat||'Ton')}</td><td class="n" data-l="Gross">${x.gross==null?'-':N(x.gross,2)}</td><td class="n" data-l="Tare">${x.tare==null?'-':N(x.tare,2)}</td><td class="n" data-l="Netto">${N(x.ton,2)}</td><td data-l="Jam (Out)">${E(x.jout||'-')}</td><td data-l="Jam (In)">${E(x.jin||'-')}</td><td data-l="Status Tiket">${stTk(x)}</td><td data-l="Cek Tiket">${ckBtn(x)}</td><td data-l="Awal">${swBtn(PL.some(p=>p.awalId===x.id),'awT('+x.id+')','Awal periode pencatatan')}</td><td data-l="Akhir">${swBtn(PL.some(p=>p.akhirId===x.id),'akT('+x.id+')','Akhir periode pencatatan')}</td></tr>`).join('')||`<tr><td colspan="17">Tidak ada data yang cocok</td></tr>`}</table>`}
+ return `<table><tr>${SHK.map(x=>shth(x[0],x[1])).join('')}<th>Status Tiket</th><th>Cek Tiket</th><th>Awal</th><th>Akhir</th></tr>${r.map(x=>`<tr><td data-l="Tanggal">${fd(x.tgl)}</td><td data-l="No PO"><b>${E(x.po)}</b>${ps.has(x.po)?'':' <span class="tag" style="background:#fee2e2;color:#991b1b">PO dihapus</span>'}</td><td data-l="No.Tiket"><span>${E(x.do||'-')}${x.foto?camBtn('row',x.id):''}</span></td><td data-l="No.Polisi">${E(x.kend||'-')}</td><td data-l="Supir">${E(x.supir||'-')}</td><td data-l="Armada">${E(x.armada||'-')}</td><td data-l="Material">${E(x.mat||'-')}</td><td data-l="Sat">${E(x.sat||'Ton')}</td><td class="n" data-l="Gross">${x.gross==null?'-':N(x.gross,2)}</td><td class="n" data-l="Tare">${x.tare==null?'-':N(x.tare,2)}</td><td class="n" data-l="Netto">${N(x.ton,2)}</td><td data-l="Jam (In)">${E(x.jin||'-')}</td><td data-l="Jam (Out)">${E(x.jout||'-')}</td><td data-l="Status Tiket">${stTk(x)}</td><td data-l="Cek Tiket">${ckBtn(x)}</td><td data-l="Awal">${swBtn(PL.some(p=>p.awalId===x.id),'awT('+x.id+')','Awal periode pencatatan')}</td><td data-l="Akhir">${swBtn(PL.some(p=>p.akhirId===x.id),'akT('+x.id+')','Akhir periode pencatatan')}</td></tr>`).join('')||`<tr><td colspan="17">Tidak ada data yang cocok</td></tr>`}</table>`}
 function shOrph(){const ps=new Set(S.pos.map(p=>p.no));return {rows:S.rows.filter(x=>!ps.has(x.po)),inv:(S.inv||[]).filter(x=>!ps.has(x.po))}}
 function shWarn(){const o=shOrph();if(!o.rows.length&&!o.inv.length)return '';const ks=[...new Set(o.rows.concat(o.inv).map(x=>x.po))];
  return `<div class="shw"><div><b>${o.rows.length} pengiriman${o.inv.length?' dan '+o.inv.length+' invoice':''}</b> berasal dari PO yang sudah dihapus (${ks.map(E).join(', ')}).</div><div class="srt"><button type="button" class="b g s" onclick="shPo='__orph';render()">Lihat</button><button type="button" class="b r s" onclick="cf(this,shClean)">Hapus semuanya</button></div></div>`}
@@ -1539,7 +1539,7 @@ function shPdf(){
  const pos=[...new Set(r.map(x=>x.po))],u=shUnit(r),hasH=r.some(x=>x.hilang),tg=r.reduce((a,x)=>a+(+x.gross||0),0),tt=r.reduce((a,x)=>a+(+x.tare||0),0),tn=r.reduce((a,x)=>a+ +x.ton,0);
  const d=newDoc('DATA PENGIRIMAN MATERIAL','Distribusi Material',(shPo?shPoLbl():pos.length+' PO')+' | '+r.length+' pengiriman'+(shPer()?' | Periode '+shPer()+prdStTxt():''),'Tanggal cetak: '+fd(today()),true);
  const W=[8,21,22,21,22,24,20,22,9,15,15,16,14,14,26];
- const head=['No','Tanggal','No PO','No.Tiket','No.Polisi','Supir','Armada','Material','Sat','Gross','Tare','Netto','Jam Out','Jam In','Status Tiket'];
+ const head=['No','Tanggal','No PO','No.Tiket','No.Polisi','Supir','Armada','Material','Sat','Gross','Tare','Netto','Jam In','Jam Out','Status Tiket'];
  const body=r.map((x,i)=>[i+1,fd(x.tgl),x.po,x.do||'-',x.kend||'-',x.supir||'-',x.armada||'-',x.mat||'-',x.sat||'Ton',x.gross==null?'-':N(x.gross,2),x.tare==null?'-':N(x.tare,2),N(x.ton,2),x.jout||'-',x.jin||'-',x.hilang?'Asli tidak ada':'Asli ada']);
  const ft=[[{content:'TOTAL  '+r.length+' pengiriman'+(u?'':'  (satuan berbeda)'),colSpan:9,styles:{halign:'right'}},u?N(tg,2):'',u?N(tt,2):'',u?N(tn,2):'',{content:'',colSpan:3}]];
  const cs={};W.forEach((w,i)=>{cs[i]={cellWidth:w,halign:i>=9&&i<=11?'right':'center'}});
@@ -1551,11 +1551,11 @@ function shPdf(){
 async function shXls(){
  const r=shRows();if(!r.length)return toast('Tidak ada data untuk diunduh');
  const u=shUnit(r),note=(shPo?shPoLbl():'Semua PO')+' | '+(shPer()?'Periode '+shPer():'Semua tanggal')+' | '+r.length+' pengiriman'+(u?', '+N(r.reduce((a,x)=>a+ +x.ton,0),2)+' '+u:''),
- cols=['Tanggal','No PO','No Tiket','No Polisi','Supir','Armada','Material','Sat','Gross','Tare','Netto','Jam Out','Jam In','Ket'],
+ cols=['Tanggal','No PO','No Tiket','No Polisi','Supir','Armada','Material','Sat','Gross','Tare','Netto','Jam In','Jam Out','Ket'],
  nm='Pengiriman_'+(shPo==='__orph'?'PO_dihapus':shPo||'Semua_PO')+'_'+today()+'.xlsx';
  try{if(!window.ExcelJS)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js')}catch(e){
   if(!window.XLSX)return toast('Pustaka Excel belum termuat (cek internet)');
-  const ws=XLSX.utils.aoa_to_sheet([[],['DATA PENGIRIMAN MATERIAL'],[note],cols].concat(r.map(x=>[fd(x.tgl),x.po,x.do,x.kend,x.supir||'',x.armada||'',x.mat||'',x.sat||'Ton',x.gross==null?'':+x.gross,x.tare==null?'':+x.tare,+x.ton,x.jout||'',x.jin||'',x.hilang?'Hilang':''])));
+  const ws=XLSX.utils.aoa_to_sheet([[],['DATA PENGIRIMAN MATERIAL'],[note],cols].concat(r.map(x=>[fd(x.tgl),x.po,x.do,x.kend,x.supir||'',x.armada||'',x.mat||'',x.sat||'Ton',x.gross==null?'':+x.gross,x.tare==null?'':+x.tare,+x.ton,x.jin||'',x.jout||'',x.hilang?'Hilang':''])));
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Data');XLSX.writeFile(wb,nm);return toast('Excel dibuat (format sederhana)')}
  try{
   const wb=new ExcelJS.Workbook();wb.creator='Distribusi Material';wb.created=new Date();
@@ -1563,7 +1563,7 @@ async function shXls(){
   ws.getCell('A2').value='DATA PENGIRIMAN MATERIAL';ws.getCell('A2').font=F12({bold:true});
   ws.getCell('A3').value=note;ws.getCell('A3').font=F12({italic:true,size:10,color:{argb:'FF66727F'}});
   ws.addTable({name:'Table1',ref:'A4',headerRow:true,totalsRow:false,style:{theme:'TableStyleMedium13',showRowStripes:true},columns:cols.map(c=>({name:c,filterButton:true})),
-   rows:r.map(x=>[xDate(x.tgl),x.po,x.do||'',x.kend||'',x.supir||'',x.armada||'',x.mat||'',x.sat||'Ton',x.gross==null?'':+x.gross,x.tare==null?'':+x.tare,+x.ton,x.jout||'',x.jin||'',x.hilang?'Hilang':''])});
+   rows:r.map(x=>[xDate(x.tgl),x.po,x.do||'',x.kend||'',x.supir||'',x.armada||'',x.mat||'',x.sat||'Ton',x.gross==null?'':+x.gross,x.tare==null?'':+x.tare,+x.ton,x.jin||'',x.jout||'',x.hilang?'Hilang':''])});
   [13.9,15,10.6,13.4,11,14,13,8,9.5,9.5,9.5,10.5,10.5,10].forEach((w,i)=>{ws.getColumn(i+1).width=w});
   ws.getRow(4).height=30;for(let c=1;c<=14;c++){const h=ws.getCell(4,c);h.font=F12({bold:true});h.alignment={horizontal:'center',vertical:'middle',wrapText:true}}
   for(let i=0;i<r.length;i++){ws.getRow(5+i).height=15.75;for(let c=1;c<=14;c++){const k=ws.getCell(5+i,c);k.font=F12();k.alignment={horizontal:'center',vertical:'middle'};if(c===1)k.numFmt='dd-mm-yyyy';if(c>=9&&c<=11)k.numFmt='0.00'}}
@@ -1841,5 +1841,38 @@ document.addEventListener('focusin',e=>fx(e.target),true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&isS(e.target)){e.preventDefault();e.target.blur()}},true);
 scan(document.body)})();
 </script>
+<script>
+const OCRF=['tgl','do','kend','supir','mat','sat','gross','tare','ton','jin','jout'];
+function tgOCR(){const fo=document.querySelector('#md #fb .fo:not(.fc)'),f=fo&&fo.closest('form');if(!f||!f.elements.kend||!fotoCur||fotoChg||fo.querySelector('.sw'))return;
+ const l=document.createElement('label');l.className='sw';l.title='Baca tiket';l.innerHTML='<input type="checkbox" role="switch" aria-label="Baca tiket otomatis"><i></i>';(fo.querySelector('.ab-br')||{parentElement:fo}).parentElement.appendChild(l);
+ l.firstChild.onchange=e=>{if(e.target.checked)isiOCR(f,fo,e.target)}}
+function cat1(el,c){el.classList.remove('o-b','o-k','o-h','o-m');if(c)el.classList.add('o-'+c)}
+async function isiOCR(f,fo,sw){if(fo.querySelector('.spin'))return;const src=fotoCur,sp=document.createElement('span');sp.className='spin';sw.closest('label').parentElement.appendChild(sp);sw.disabled=true;
+ try{if(!window.bacaTiket)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='ocr.js';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});
+  const w=await bacaTiket(src);if(f.isConnected&&fotoCur===src)tulisOCR(f,w)}
+ catch(e){sw.checked=false;toast('Gagal memuat pembaca tiket. Cek internet.')}
+ sp.remove();sw.disabled=false}
+function tulisOCR(f,w){const D=mst(),E1=n=>f.elements.namedItem(n),bersih=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,''),T=bersih(w.teks),ada=a=>a.filter(Boolean).find(x=>bersih(x).length>2&&T.includes(bersih(x)))||'';
+ f.ocr={};
+ const set=(n,v,c)=>{const el=E1(n);if(!el||el.type==='hidden')return;if(v!==''&&v!=null){if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===v))el.add(new Option(v,v));el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}else c='k';cat1(el,c);f.ocr[n]={c,v:el.value}};
+ set('tgl',w.tg,w.tg&&+w.tg.slice(0,4)===new Date().getFullYear()?'b':'k');set('do',w.no,'b');
+ set('kend',ada(D.unit.map(x=>x.kend)),'b');
+ const u=D.unit.find(x=>x.kend===E1('kend').value),tetap=u&&u.supir&&f.ocr.kend.c==='b';
+ set('supir',tetap?u.supir:ada(D.sopir),'b');
+ set('mat',ada(D.mat.map(x=>x.mat)),'b');
+ const s=E1('sat');if(s&&s.type!=='hidden'&&!s.value)set('sat','Ton','b');
+ const kg=String((s&&s.value)||'Ton').toLowerCase()==='kg',ang=x=>x?String(kg?x:x/1000):'';
+ set('gross',ang(w.g),'h');set('tare',ang(w.t),'h');
+ const n=E1('ton');cat1(n,w.g?'h':'k');f.ocr.ton={c:w.g?'h':'k',v:ang(w.n)};
+ set('jin',w.jin,'b');set('jout',w.jout,'b');cekWarna(f)}
+function cekWarna(f){for(const n of ['gross','tare','ton']){const a=f.ocr&&f.ocr[n],el=f.elements.namedItem(n);if(a&&a.c==='h')cat1(el,Math.abs(parseFloat(String(el.value).replace(',','.'))-+a.v)<.006?'h':'m')}}
+for(const ev of ['input','change','pointerdown','focusin'])document.addEventListener(ev,e=>{const el=e.target,f=el&&el.form;if(!e.isTrusted||!f||!f.ocr)return;const a=f.ocr[el.name];
+ if(a&&(a.c==='b'||a.c==='k'))cat1(el,'');
+ if(el.name==='kend')['supir'].forEach(n=>{const x=f.elements.namedItem(n);if(x&&ev==='change')cat1(x,'')});
+ if(ev==='input'||ev==='change')setTimeout(()=>cekWarna(f))},true);
+</script>
+<style>.sw{position:absolute;left:8px;bottom:8px;z-index:5;margin:0;cursor:pointer}.sw input{display:none}.sw i{display:block;width:52px;height:30px;border-radius:30px;background:rgba(15,23,42,.6);border:1px solid #fff;pointer-events:none}.sw i:after{content:'';display:block;width:22px;height:22px;margin:3px;border-radius:50%;background:#fff;transition:transform .2s}.sw input:checked+i{background:#0f766e}.sw input:checked+i:after{transform:translateX(22px)}
+.spin{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;border:5px solid rgba(255,255,255,.55);border-top-color:#0f766e;animation:putar .8s linear infinite;z-index:6;box-shadow:0 0 8px rgba(0,0,0,.35)}@keyframes putar{to{transform:rotate(360deg)}}
+#md form .o-b{background-color:rgba(37,99,235,.18)!important}#md form .o-k{background-color:rgba(234,179,8,.32)!important}#md form .o-h{background-color:rgba(22,163,74,.25)!important}#md form .o-m{background-color:rgba(220,38,38,.28)!important}</style>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))</script>
 </body></html>
