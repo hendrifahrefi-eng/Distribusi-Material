@@ -1848,7 +1848,7 @@ function tgOCR(){if(asliBaru&&fotoCur&&!fotoChg){asli={src:fotoCur,file:asliBaru
  l.firstChild.onchange=e=>{if(e.target.checked)isiOCR(f,fo,e.target)}}
 function cat1(el,c){el.classList.remove('o-b','o-k','o-h','o-m');if(c)el.classList.add('o-'+c)}
 async function isiOCR(f,fo,sw){if(fo.querySelector('.spin'))return;const src=fotoCur,sp=document.createElement('span');sp.className='spin';sw.closest('label').parentElement.appendChild(sp);sw.disabled=true;
- try{if(!window.bacaBerat)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='ocr-v2.js';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});
+ try{if(!window.bacaBerat)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='ocr-v3.js';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});
   const u=asli&&asli.src===src?URL.createObjectURL(asli.file):null;let w;try{w=await bacaBerat(u?[u,src]:[src])}finally{u&&URL.revokeObjectURL(u)}if(f.isConnected&&fotoCur===src)tulisOCR(f,w)}
  catch(e){sw.checked=false;toast('Gagal memuat pembaca tiket. Cek internet.')}
  sp.remove();sw.disabled=false}
