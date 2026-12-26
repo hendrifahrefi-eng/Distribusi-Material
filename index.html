@@ -1843,28 +1843,20 @@ scan(document.body)})();
 </script>
 <script>
 const OCRF=['tgl','do','kend','supir','mat','sat','gross','tare','ton','jin','jout'];
-function tgOCR(){const fo=document.querySelector('#md #fb .fo:not(.fc)'),f=fo&&fo.closest('form');if(!f||!f.elements.kend||!fotoCur||fotoChg||fo.querySelector('.sw'))return;
+function tgOCR(){if(asliBaru&&fotoCur&&!fotoChg){asli={src:fotoCur,file:asliBaru};asliBaru=null}const fo=document.querySelector('#md #fb .fo:not(.fc)'),f=fo&&fo.closest('form');if(!f||!f.elements.kend||!fotoCur||fotoChg||fo.querySelector('.sw'))return;
  const l=document.createElement('label');l.className='sw';l.title='Baca tiket';l.innerHTML='<input type="checkbox" role="switch" aria-label="Baca tiket otomatis"><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M8 8h8M8 12h8M8 16h5"/></svg><span></span>';(fo.querySelector('.ab-br')||{parentElement:fo}).parentElement.appendChild(l);
  l.firstChild.onchange=e=>{if(e.target.checked)isiOCR(f,fo,e.target)}}
 function cat1(el,c){el.classList.remove('o-b','o-k','o-h','o-m');if(c)el.classList.add('o-'+c)}
 async function isiOCR(f,fo,sw){if(fo.querySelector('.spin'))return;const src=fotoCur,sp=document.createElement('span');sp.className='spin';sw.closest('label').parentElement.appendChild(sp);sw.disabled=true;
- try{if(!window.bacaTiket)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='ocr.js';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});
-  const w=await bacaTiket(src);if(f.isConnected&&fotoCur===src)tulisOCR(f,w)}
+ try{if(!window.bacaBerat)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='ocr-v2.js';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});
+  const u=asli&&asli.src===src?URL.createObjectURL(asli.file):null;let w;try{w=await bacaBerat(u?[u,src]:[src])}finally{u&&URL.revokeObjectURL(u)}if(f.isConnected&&fotoCur===src)tulisOCR(f,w)}
  catch(e){sw.checked=false;toast('Gagal memuat pembaca tiket. Cek internet.')}
  sp.remove();sw.disabled=false}
-function tulisOCR(f,w){const D=mst(),E1=n=>f.elements.namedItem(n),bersih=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,''),T=bersih(w.teks),ada=a=>a.filter(Boolean).find(x=>bersih(x).length>2&&T.includes(bersih(x)))||'';
- f.ocr={};
- const set=(n,v,c)=>{const el=E1(n);if(!el||el.type==='hidden')return;if(v!==''&&v!=null){if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===v))el.add(new Option(v,v));el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}else c='k';cat1(el,c);f.ocr[n]={c,v:el.value}};
- set('tgl',w.tg,'b');set('do',w.no,'b');
- set('kend',ada(D.unit.map(x=>x.kend)),'b');
- const u=D.unit.find(x=>x.kend===E1('kend').value),tetap=u&&u.supir&&f.ocr.kend.c==='b';
- set('supir',tetap?u.supir:ada(D.sopir),'b');
- set('mat',ada(D.mat.map(x=>x.mat)),'b');
- const s=E1('sat');if(s&&s.type!=='hidden'&&!s.value)set('sat','Ton','b');
- const kg=String((s&&s.value)||'Ton').toLowerCase()==='kg',ang=x=>x?String(kg?x:x/1000):'';
- set('gross',ang(w.g),'h');set('tare',ang(w.t),'h');
- const n=E1('ton');cat1(n,w.g?'h':'k');f.ocr.ton={c:w.g?'h':'k',v:ang(w.n)};
- set('jin',w.jin,'b');set('jout',w.jout,'b');cekWarna(f)}
+let asliBaru=null,asli=null;
+document.addEventListener('change',e=>{const el=e.target;if(el&&el.type==='file'&&el.files[0]&&/^image/.test(el.files[0].type))asliBaru=el.files[0]},true);
+function tulisOCR(f,w){f.ocr={};if(!w)return;const E1=n=>f.elements.namedItem(n),s=E1('sat'),kg=String((s&&s.value)||'Ton').toLowerCase()==='kg',ang=x=>String(kg?x:x/1000);
+ for(const[n,x]of [['gross',w.g],['tare',w.t],['ton',w.n]]){const el=E1(n);if(!el)continue;if(n!=='ton'){el.value=ang(x);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}cat1(el,'h');f.ocr[n]={c:'h',v:ang(x)}}
+ cekWarna(f)}
 function cekWarna(f){for(const n of ['gross','tare','ton']){const a=f.ocr&&f.ocr[n],el=f.elements.namedItem(n);if(a&&a.c==='h')cat1(el,Math.abs(parseFloat(String(el.value).replace(',','.'))-+a.v)<.006?'h':'m')}}
 for(const ev of ['input','change','pointerdown','focusin'])document.addEventListener(ev,e=>{const el=e.target,f=el&&el.form;if(!e.isTrusted||!f||!f.ocr)return;const a=f.ocr[el.name];
  if(a&&(a.c==='b'||a.c==='k'))cat1(el,'');
