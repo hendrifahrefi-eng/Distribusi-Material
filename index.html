@@ -1844,7 +1844,7 @@ scan(document.body)})();
 <script>
 const OCRF=['tgl','do','kend','supir','mat','sat','gross','tare','ton','jin','jout'];
 function tgOCR(){const fo=document.querySelector('#md #fb .fo:not(.fc)'),f=fo&&fo.closest('form');if(!f||!f.elements.kend||!fotoCur||fotoChg||fo.querySelector('.sw'))return;
- const l=document.createElement('label');l.className='sw';l.title='Baca tiket';l.innerHTML='<input type="checkbox" role="switch" aria-label="Baca tiket otomatis"><i></i>';(fo.querySelector('.ab-br')||{parentElement:fo}).parentElement.appendChild(l);
+ const l=document.createElement('label');l.className='sw';l.title='Baca tiket';l.innerHTML='<input type="checkbox" role="switch" aria-label="Baca tiket otomatis"><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M8 8h8M8 12h8M8 16h5"/></svg><span></span>';(fo.querySelector('.ab-br')||{parentElement:fo}).parentElement.appendChild(l);
  l.firstChild.onchange=e=>{if(e.target.checked)isiOCR(f,fo,e.target)}}
 function cat1(el,c){el.classList.remove('o-b','o-k','o-h','o-m');if(c)el.classList.add('o-'+c)}
 async function isiOCR(f,fo,sw){if(fo.querySelector('.spin'))return;const src=fotoCur,sp=document.createElement('span');sp.className='spin';sw.closest('label').parentElement.appendChild(sp);sw.disabled=true;
@@ -1855,7 +1855,7 @@ async function isiOCR(f,fo,sw){if(fo.querySelector('.spin'))return;const src=fot
 function tulisOCR(f,w){const D=mst(),E1=n=>f.elements.namedItem(n),bersih=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,''),T=bersih(w.teks),ada=a=>a.filter(Boolean).find(x=>bersih(x).length>2&&T.includes(bersih(x)))||'';
  f.ocr={};
  const set=(n,v,c)=>{const el=E1(n);if(!el||el.type==='hidden')return;if(v!==''&&v!=null){if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===v))el.add(new Option(v,v));el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}else c='k';cat1(el,c);f.ocr[n]={c,v:el.value}};
- set('tgl',w.tg,w.tg&&+w.tg.slice(0,4)===new Date().getFullYear()?'b':'k');set('do',w.no,'b');
+ set('tgl',w.tg,'b');set('do',w.no,'b');
  set('kend',ada(D.unit.map(x=>x.kend)),'b');
  const u=D.unit.find(x=>x.kend===E1('kend').value),tetap=u&&u.supir&&f.ocr.kend.c==='b';
  set('supir',tetap?u.supir:ada(D.sopir),'b');
@@ -1871,8 +1871,8 @@ for(const ev of ['input','change','pointerdown','focusin'])document.addEventList
  if(el.name==='kend')['supir'].forEach(n=>{const x=f.elements.namedItem(n);if(x&&ev==='change')cat1(x,'')});
  if(ev==='input'||ev==='change')setTimeout(()=>cekWarna(f))},true);
 </script>
-<style>.sw{position:absolute;left:8px;bottom:8px;z-index:5;margin:0;cursor:pointer}.sw input{display:none}.sw i{display:block;width:52px;height:30px;border-radius:30px;background:rgba(15,23,42,.6);border:1px solid #fff;pointer-events:none}.sw i:after{content:'';display:block;width:22px;height:22px;margin:3px;border-radius:50%;background:#fff;transition:transform .2s}.sw input:checked+i{background:#0f766e}.sw input:checked+i:after{transform:translateX(22px)}
+<style>#md label.sw{position:absolute;width:auto;top:auto;right:auto;box-sizing:border-box;left:8px;bottom:8px;z-index:5;margin:0;cursor:pointer;display:flex;align-items:center;gap:8px;height:30px;padding:0 12px 0 9px;border-radius:30px;background:rgba(15,23,42,.82);border:1px solid rgba(148,163,184,.55);color:#cbd5e1;font-size:12px;font-weight:600;line-height:1;white-space:nowrap}#md label.sw input{display:none}#md label.sw i{position:static;margin:0;padding:0;flex:none;width:10px;height:10px;border-radius:50%;background:#64748b;box-shadow:0 0 0 3px rgba(100,116,139,.25)}#md label.sw svg{position:static;margin:0;opacity:1;width:16px;height:16px;flex:none}#md label.sw span{position:static;margin:0;padding:0;background:none;border:0;color:inherit;font:inherit}#md label.sw span:after{content:'OCR: OFF'}#md label.sw input:checked~i{background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.25)}#md label.sw input:checked~span:after{content:'OCR: ON'}#md label.sw input:checked~span,#md label.sw input:checked~svg{color:#fff}
 .spin{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;border:5px solid rgba(255,255,255,.55);border-top-color:#0f766e;animation:putar .8s linear infinite;z-index:6;box-shadow:0 0 8px rgba(0,0,0,.35)}@keyframes putar{to{transform:rotate(360deg)}}
-#md form .o-b{background-color:rgba(37,99,235,.18)!important}#md form .o-k{background-color:rgba(234,179,8,.32)!important}#md form .o-h{background-color:rgba(22,163,74,.25)!important}#md form .o-m{background-color:rgba(220,38,38,.28)!important}</style>
+#md form .o-b{background-color:rgba(234,179,8,.32)!important}#md form .o-h{background-color:rgba(22,163,74,.25)!important}#md form .o-m{background-color:rgba(220,38,38,.28)!important}</style>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))</script>
 </body></html>
