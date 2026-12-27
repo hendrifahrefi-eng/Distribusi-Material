@@ -1848,14 +1848,14 @@ function tgOCR(){if(asliBaru&&fotoCur&&!fotoChg){asli={src:fotoCur,file:asliBaru
  l.firstChild.onchange=e=>{if(e.target.checked)isiOCR(f,fo,e.target)}}
 function cat1(el,c){el.classList.remove('o-b','o-k','o-h','o-m');if(c)el.classList.add('o-'+c)}
 async function isiOCR(f,fo,sw){if(fo.querySelector('.spin'))return;const src=fotoCur,sp=document.createElement('span');sp.className='spin';sw.closest('label').parentElement.appendChild(sp);sw.disabled=true;
- try{if(!window.bacaBerat)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='ocr-v3.js';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});
+ try{if(!window.bacaBerat)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='ocr-v4.js';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});
   const u=asli&&asli.src===src?URL.createObjectURL(asli.file):null;let w;try{w=await bacaBerat(u?[u,src]:[src])}finally{u&&URL.revokeObjectURL(u)}if(f.isConnected&&fotoCur===src)tulisOCR(f,w)}
  catch(e){sw.checked=false;toast('Gagal memuat pembaca tiket. Cek internet.')}
  sp.remove();sw.disabled=false}
 let asliBaru=null,asli=null;
 document.addEventListener('change',e=>{const el=e.target;if(el&&el.type==='file'&&el.files[0]&&/^image/.test(el.files[0].type))asliBaru=el.files[0]},true);
 function tulisOCR(f,w){f.ocr={};if(!w)return;const E1=n=>f.elements.namedItem(n),s=E1('sat'),kg=String((s&&s.value)||'Ton').toLowerCase()==='kg',ang=x=>String(kg?x:x/1000);
- for(const[n,x]of [['gross',w.g],['tare',w.t],['ton',w.n]]){const el=E1(n);if(!el)continue;if(n!=='ton'){el.value=ang(x);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}cat1(el,'h');f.ocr[n]={c:'h',v:ang(x)}}
+ for(const[n,x]of [['gross',w.g],['tare',w.t],['ton',w.n]]){const el=E1(n);if(!el)continue;if(n!=='ton'){el.value=ang(x);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}const c=w.yakin===false?'b':'h';cat1(el,c);f.ocr[n]={c,v:ang(x)}}
  cekWarna(f)}
 function cekWarna(f){for(const n of ['gross','tare','ton']){const a=f.ocr&&f.ocr[n],el=f.elements.namedItem(n);if(a&&a.c==='h')cat1(el,Math.abs(parseFloat(String(el.value).replace(',','.'))-+a.v)<.006?'h':'m')}}
 for(const ev of ['input','change','pointerdown','focusin'])document.addEventListener(ev,e=>{const el=e.target,f=el&&el.form;if(!e.isTrusted||!f||!f.ocr)return;const a=f.ocr[el.name];
