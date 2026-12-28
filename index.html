@@ -499,10 +499,10 @@ function sv2(ev){ev.preventDefault();const f=Object.fromEntries(new FormData(ev.
  if(!cekOver(o.po,ton,old))return false;
  o.tajam=fotoCur?tajam:0;
  if(ed)Object.assign(old,o);else S.rows.push({id:Date.now(),...o});ed=null;fp=o.po;S.cur=o.po;closeM();fin('Data pengiriman tersimpan');return false}
-function mInfo(no){const e=no?S.pos.find(x=>x.no===no):null,D=mst();edi=no||null;fotoCur=e&&e.foto||'';fotoChg=false;fotoLbl='Foto PO';fotoOh=e&&e.oh||'';fotoOfh=e&&e.ofh||'';fotoSkip='';
+function mInfo(no){const e=no?S.pos.find(x=>x.no===no):null,D=mst();edi=no||null;fotoCur=e&&e.foto||'';tajam=+(e&&e.tajam)||0;fotoChg=false;fotoLbl='Foto PO';fotoOh=e&&e.oh||'';fotoOfh=e&&e.ofh||'';fotoSkip='';
  openM(e?'Edit Informasi Umum':'Tambah Informasi Umum',`<form onsubmit="return si(event)"><div id="fb" class="fs"></div><h3 style="margin:0 0 10px">${e?'Edit Informasi Umum':'Tambah Informasi Umum'}</h3><div class="fr">${D.sup.length&&D.cus.length&&D.lm.length&&D.lb.length&&D.akt.length?'':`<p class="w">Sebagian database masih kosong. Isi dulu di menu Master Data.</p>`}${F('Tanggal PO','tglpo',e?e.tglpo:today(),'type="date"')}${F('No.PO','no',e?e.no:'','required')}${SL('Suplier','supplier',e?e.supplier:'',D.sup,'sup')}${SL('Customer','kons',e?e.kons:'',D.cus,'cus')}${F('Alamat Customer','alamat',e?e.alamat||'':'')}${SL('Lokasi Muat','lmuat',e?e.lmuat:'',D.lm,'lm')}${SL('Lokasi Bongkar','lbongkar',e?e.lbongkar:'',D.lb,'lb')}${F('Jarak (Km)','jarak',e?e.jarak:'','type="number" step="0.1" min="0"')}${SL('Jenis Aktifitas','aktif',e?e.aktif:'',D.akt,'akt')}<div><label>Material</label>${selS('mat',e?e.mat||'':'',D.mat.map(x=>x.mat),'Pilih Material','autoMP(this)','','mat')}</div><div><label>Satuan</label>${selS('sat',e?e.sat||'':'',D.sat,'Pilih Satuan','nlLbl(this.form)','','sat')}</div>${F('Nilai PO'+(e&&e.sat?' ('+e.sat+')':''),'nilai',e?e.nilai:'','type="number" step="0.01" min="0" required')}${F('Toleransi lebih kirim (%)','tol',e?e.tol||0:0,'type="number" step="0.1" min="0"')}<div><label>Jika melewati toleransi</label><select name="blk" data-ss="1"><option value="0">Peringatkan</option><option value="1"${e&&e.blk?' selected':''}>Tolak simpan</option></select></div></div>
  <div class="row mf nofix"><button class="b">Simpan</button><button type="button" class="b g" onclick="closeM()">Batal</button></div></form>`)}
-function si(ev){ev.preventDefault();const f=Object.fromEntries(new FormData(ev.target)),o={tglpo:f.tglpo,no:f.no.trim(),supplier:f.supplier.trim(),kons:f.kons.trim(),alamat:(f.alamat||'').trim(),lmuat:f.lmuat.trim(),lbongkar:f.lbongkar.trim(),jarak:+f.jarak||0,aktif:f.aktif.trim(),mat:(f.mat||'').trim(),sat:(f.sat||'').trim(),nilai:parseMoney(f.nilai),tol:+f.tol||0,blk:f.blk==='1',foto:fotoCur||undefined,fh:fotoCur&&fotoMeta.src===fotoCur?fotoMeta.fh:undefined,oh:fotoCur?(fotoOh||undefined):undefined,ofh:fotoCur?(fotoOfh||undefined):undefined};
+function si(ev){ev.preventDefault();const f=Object.fromEntries(new FormData(ev.target)),o={tglpo:f.tglpo,no:f.no.trim(),supplier:f.supplier.trim(),kons:f.kons.trim(),alamat:(f.alamat||'').trim(),lmuat:f.lmuat.trim(),lbongkar:f.lbongkar.trim(),jarak:+f.jarak||0,aktif:f.aktif.trim(),mat:(f.mat||'').trim(),sat:(f.sat||'').trim(),nilai:parseMoney(f.nilai),tol:+f.tol||0,blk:f.blk==='1',tajam:fotoCur?tajam:0,foto:fotoCur||undefined,fh:fotoCur&&fotoMeta.src===fotoCur?fotoMeta.fh:undefined,oh:fotoCur?(fotoOh||undefined):undefined,ofh:fotoCur?(fotoOfh||undefined):undefined};
  if(edi){const p=S.pos.find(x=>x.no===edi);if(o.no!==edi){if(S.pos.some(x=>x.no===o.no))return toast('No PO sudah ada'),false;S.rows.forEach(r=>{if(r.po===edi)r.po=o.no});S.rows.forEach(r=>{if(r.asal===edi)r.asal=o.no});S.pos.forEach(p=>{if(p.induk===edi)p.induk=o.no});if(S.cur===edi)S.cur=o.no;if(fp===edi)fp=o.no}Object.assign(p,o)}
  else{if(S.pos.some(x=>x.no===o.no))return toast('No PO sudah ada'),false;S.pos.push(o);if(!S.cur)S.cur=o.no}
  edi=null;closeM();fin('Informasi PO tersimpan');return false}
@@ -1585,7 +1585,8 @@ const fnSafe=n=>String(n).replace(/[\\/:*?"<>|\s]+/g,'_');
 function fotoShow(k,key){let src,name,title;
  if(k==='po'){const p=S.pos.find(x=>x.no===key);if(!p||!p.foto)return;src=p.foto;name='Foto_PO_'+fnSafe(p.no)+'.jpg';title='Foto PO '+p.no}
  else{const r=S.rows.find(x=>x.id===+key);if(!r||!r.foto)return;src=r.foto;name='Foto_Tiket_'+fnSafe(r.po+'_'+(r.do||r.id))+'.jpg';title='Tiket '+(r.do||'-')+' | '+r.po+' | '+fd(r.tgl)}
- fotoView(src,name,title)}
+   const tj=(name.startsWith('Foto_Tiket')?S.rows.find(x=>x.id===+key):S.pos.find(x=>x.no===key)||{}).tajam||0;
+  if(tj)jadiTajam(src,tj).then(u=>fotoView(u,name,title));else fotoView(src,name,title)}
 function zoomStage(st,im){const P=new Map();let z=1,x=0,y=0,d0=1,z0=1;
  const ap=()=>{z=Math.min(8,Math.max(1,z));if(z===1){x=0;y=0}else{const b=st.getBoundingClientRect(),mx=b.width*(z-1)/2,my=b.height*(z-1)/2;x=Math.max(-mx,Math.min(mx,x));y=Math.max(-my,Math.min(my,y))}im.style.transform=`translate(${x}px,${y}px) scale(${z})`;st.style.cursor=z>1?'grab':'zoom-in'};ap();
  const dist=()=>{const a=[...P.values()];return Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])};
@@ -1869,15 +1870,20 @@ for(const ev of ['input','change','pointerdown','focusin'])document.addEventList
 #md form .o-b{background-color:rgba(234,179,8,.32)!important}#md form .o-h{background-color:rgba(22,163,74,.25)!important}#md form .o-m{background-color:rgba(220,38,38,.28)!important}</style>
 <script>
 let tajam=0;const TJ=new Map();
-function pertajam(c,p){const W=c.width,H=c.height,x=c.getContext('2d'),d=x.getImageData(0,0,W,H),s=new Uint8ClampedArray(d.data),a=p/100*2,B=W*4;
- for(let y=1;y<H-1;y++)for(let i=y*B+4,e=y*B+B-4;i<e;i++){if((i&3)===3)continue;const r=(s[i-B-4]+s[i-B]+s[i-B+4]+s[i-4]+s[i]+s[i+4]+s[i+B-4]+s[i+B]+s[i+B+4])/9;d.data[i]=s[i]+a*(s[i]-r)}x.putImageData(d,0,0);return c}
+function pertajam(c,p){const W=c.width,H=c.height,x=c.getContext('2d'),d=x.getImageData(0,0,W,H),D=d.data,k=p/100,L=new Float32Array(W*H),S=new Float64Array((W+1)*(H+1)),R=Math.max(8,Math.round(Math.max(W,H)/90));
+ for(let y=0;y<H;y++){let n=0;for(let z=0;z<W;z++){const i=y*W+z;L[i]=.299*D[i*4]+.587*D[i*4+1]+.114*D[i*4+2];n+=L[i];S[(y+1)*(W+1)+z+1]=S[y*(W+1)+z+1]+n}}
+ const rata=(z,y,r)=>{const a=z>r?z-r:0,b=z+r+1<W?z+r+1:W,c0=y>r?y-r:0,e=y+r+1<H?y+r+1:H;return(S[e*(W+1)+b]-S[c0*(W+1)+b]-S[e*(W+1)+a]+S[c0*(W+1)+a])/((b-a)*(e-c0))};
+ const lokal=Math.min(1,k*1.6)*.9;
+ for(let y=0;y<H;y++)for(let z=0;z<W;z++){const i=y*W+z,v=L[i];let g=v-rata(z,y,R);if(g>0)g*=.35;let t=v-rata(z,y,1);if(Math.abs(t)<3)t=0;
+  let u=Math.max(-55,Math.min(30,g*lokal+t*1.5*k));if(v+u>248)u=Math.max(0,248-v);if(v+u<10)u=Math.min(0,10-v);D[i*4]+=u;D[i*4+1]+=u;D[i*4+2]+=u}
+ x.putImageData(d,0,0);return c}
 async function jadiTajam(src,p){if(!p)return src;const i=new Image();i.src=src;await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;c.getContext('2d').drawImage(i,0,0);return pertajam(c,p).toDataURL('image/jpeg',.9)}
 const kunciTj=q=>q.id+':'+q.tajam+':'+cyrb(q.foto);
 function siapTajam(){S.rows.forEach(q=>{if(!q.foto||!q.tajam)return;const k=kunciTj(q);if(TJ.has(k))return;TJ.set(k,'');jadiTajam(q.foto,q.tajam).then(u=>TJ.set(k,u)).catch(()=>TJ.delete(k))})}
 const fotoPdf=q=>(q.foto&&q.tajam&&TJ.get(kunciTj(q)))||q.foto;
 let tjTunggu;
 function lihatTajam(){clearTimeout(tjTunggu);tjTunggu=setTimeout(async()=>{const im=$('#zimg'),src=fotoCur,p=tajam;if(!im||!src)return;const u=await jadiTajam(src,p);if(src===fotoCur&&p===tajam&&im.isConnected)im.src=u},120)}
-function pasangTajam(){const fo=document.querySelector('#md #fb .fo:not(.fc)'),f=fo&&fo.closest('form'),fi=fo&&fo.querySelector('.fi');if(!f||!f.elements.kend||!fi||!fotoCur||fotoChg||fo.querySelector('.tj'))return;
+function pasangTajam(){const fo=document.querySelector('#md #fb .fo:not(.fc)'),f=fo&&fo.closest('form'),fi=fo&&fo.querySelector('.fi');if(!f||!(f.elements.kend||f.elements.nilai)||!fi||!fotoCur||fotoChg||fo.querySelector('.tj'))return;
  const d=document.createElement('div');d.className='tj';d.innerHTML=`<span>Pertajam</span><input type="range" min="0" max="100" step="5" value="${tajam}" aria-label="Pertajam foto" style="--v:${tajam}%"><b>${tajam}%</b>`;fo.insertBefore(d,fi);
  d.querySelector('input').oninput=e=>{e.stopPropagation();tajam=+e.target.value;e.target.style.setProperty('--v',tajam+'%');d.querySelector('b').textContent=tajam+'%';lihatTajam()};if(tajam)lihatTajam()}
 </script>
