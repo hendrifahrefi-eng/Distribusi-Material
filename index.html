@@ -240,6 +240,13 @@ html.kbd.kbo #md .mb{max-height:calc(var(--vvh,100dvh) - 8px);padding-bottom:cal
 
 @media(min-width:801px){html.nolock body{overflow:visible!important}}
 @media(orientation:landscape) and (max-height:520px){#md .ovb{display:flex;justify-content:flex-end;gap:12px}#md .ovb .b{width:auto;min-height:40px}}
+
+/* ikon silang dirapatkan ke panah dropdown */
+.xw select~.xb{right:18px}
+.xw.has select{padding-right:50px}
+/* Carry Over: PO tujuan sejajar dengan Jumlah */
+#md .ovs .ovg{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px 10px;align-items:start}
+#md .ovs .ovg>div:has(select){grid-column:auto}
 </style></head><body>
 <div id="auth-gate" role="dialog" aria-modal="true" aria-labelledby="auth-title">
  <div id="auth-card"><div style="font-size:34px;margin-bottom:10px">🚚</div><h1 id="auth-title">Distribusi Material</h1><p>Masuk menggunakan akun Google yang telah diizinkan.</p>
