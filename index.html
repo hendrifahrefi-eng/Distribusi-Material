@@ -65,7 +65,7 @@ nav,#toast,.np,.hd{display:none!important}.ph{display:block}body{display:block;b
 .fo img{max-width:100%;max-height:220px;border-radius:10px;cursor:zoom-in;object-fit:contain}
 .fo svg{width:34px;height:34px}
 @media(max-width:800px){.mdl.full{padding:0;align-items:stretch}.mdl.full .mb{max-height:none;height:100%;border-radius:0;padding-top:calc(14px + env(safe-area-inset-top,0px))}}
-.fs{margin-bottom:12px}.fs.st{position:sticky;top:0;z-index:5;background:var(--card);padding:4px 0 8px;border-bottom:1px solid var(--bd)}html.kbd .fs.st{position:static}
+.fs{margin-bottom:12px}.fs.st{position:sticky;top:0;z-index:5;background:var(--card);padding:4px 0 8px;border-bottom:1px solid var(--bd)}html.kbd .fs.st{position:static}.fs.st.masuk{animation:fsMasuk .28s ease-out}@keyframes fsMasuk{from{transform:translateY(-100%)}to{transform:none}}
 .zw{position:relative;width:100%}.zi{width:100%;height:min(calc(var(--vh1,1vh)*36),320px);overflow:hidden;border-radius:10px;background:#000;display:flex;align-items:center;justify-content:center;touch-action:pan-y;cursor:zoom-in}
 .fo .zi img{max-width:100%;max-height:100%;border-radius:0;cursor:inherit;transform-origin:center;user-select:none;-webkit-user-drag:none}
 .xw{position:relative}.xw input,.xw select{padding-right:34px}.xw.has input,.xw.has select{padding-right:54px}.xw .xb{position:absolute;right:24px;top:50%;transform:translateY(-50%);width:30px;height:30px;padding:0;border:0;background:none;color:var(--mu);display:none;align-items:center;justify-content:center;cursor:pointer;min-height:0}.xw.has .xb{display:flex}.xw .xb svg{width:20px;height:20px}.xw input[type=date],.xw input[type=time]{padding-right:11px}.xw input[type=date],.xw input[type=time]{font-size:15px;padding-left:9px}.xw.has input[type=date],.xw.has input[type=time]{padding-right:58px}.xw input[type=date]~.xb,.xw input[type=time]~.xb{right:34px}
@@ -1717,7 +1717,9 @@ window.startDistribusiApp=boot;
  const closeKeyboardMode=()=>{
    if(!wasOpen)return;
    wasOpen=false;
+   const fs=document.querySelector('#md .fs.st'),mb=fs&&fs.closest('.mb'),lepas=mb&&fs.getBoundingClientRect().top<mb.getBoundingClientRect().top-8;
    root.classList.remove('kbd');root.classList.remove('kbo');
+   if(lepas){fs.classList.add('masuk');setTimeout(()=>fs.classList.remove('masuk'),320)}
    set('--kb','0px');
    set('--kbp','0px');
    base=H();
@@ -1746,7 +1748,7 @@ window.startDistribusiApp=boot;
        clearTimeout(releaseTimer);
        releaseTimer=setTimeout(()=>{
          if(!isField(document.activeElement)||base-H()<=110)closeKeyboardMode();
-       },180);
+       },reduced?180:40);
      }
    }else if(!field){
      base=H();
@@ -1905,9 +1907,18 @@ function tgOCR(){pasangTajam();if(asliBaru&&fotoCur&&!fotoChg){asli={src:fotoCur
  const l=document.createElement('label');l.className='sw';l.title='Baca tiket';l.innerHTML='<input type="checkbox" role="switch" aria-label="Baca tiket otomatis"><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M8 8h8M8 12h8M8 16h5"/></svg><span></span>';(fo.querySelector('.ab-br')||{parentElement:fo}).parentElement.appendChild(l);
  l.firstChild.onchange=e=>{if(e.target.checked)isiOCR(f,fo,e.target)}}
 function cat1(el,c){el.classList.remove('o-b','o-k','o-h','o-m');if(c)el.classList.add('o-'+c)}
+const muatOCR=n=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=n;s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});
+const OCRm={};
+/* v5 membaca dulu; v4 membantu bila v5 gagal, kosong, atau belum yakin */
+async function bacaGanda(L){let galat=0;
+ const baca=async n=>{try{if(!OCRm[n]){await muatOCR(n);OCRm[n]=window.bacaBerat}return await OCRm[n](L)}catch(e){galat++;return null}};
+ const a=await baca('ocr-v5.js');if(a&&a.yakin!==false)return a;
+ const b=await baca('ocr-v4.js');if(galat>1)throw new Error('OCR gagal');
+ if(a&&b){if(a.g===b.g&&a.t===b.t)return{...a,yakin:true};return b.yakin!==false?{...b,yakin:false}:a}
+ return a||(b&&{...b})}
 async function isiOCR(f,fo,sw){if(fo.querySelector('.spin'))return;const src=fotoCur,sp=document.createElement('span');sp.className='spin';sw.closest('label').parentElement.appendChild(sp);sw.disabled=true;
- try{if(!window.bacaBerat)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='ocr-v4.js';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});
-  const u=asli&&asli.src===src?URL.createObjectURL(asli.file):null;let w;try{const z=tajam?await jadiTajam(src,tajam):null;w=await bacaBerat([u,src,z].filter(Boolean))}finally{u&&URL.revokeObjectURL(u)}if(f.isConnected&&fotoCur===src)tulisOCR(f,w)}
+ try{
+  const u=asli&&asli.src===src?URL.createObjectURL(asli.file):null;let w;try{const z=tajam?await jadiTajam(src,tajam):null;w=await bacaGanda([u,src,z].filter(Boolean))}finally{u&&URL.revokeObjectURL(u)}if(f.isConnected&&fotoCur===src)tulisOCR(f,w)}
  catch(e){sw.checked=false;toast('Gagal memuat pembaca tiket. Cek internet.')}
  sp.remove();sw.disabled=false}
 let asliBaru=null,asli=null;
