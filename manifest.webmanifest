@@ -1,9 +1,9 @@
 {
- "id": "./",
+ "id": "/Distribusi-Material/",
  "name": "Distribusi Material",
  "short_name": "Distribusi",
- "start_url": "./index.html",
- "scope": "./",
+ "start_url": "/Distribusi Material/index.html",
+ "scope": "/Distribusi-Material/",
  "display": "standalone",
  "background_color": "#ffffff",
  "theme_color": "#0f766e",
