@@ -1909,8 +1909,8 @@ function tgOCR(){pasangTajam();if(asliBaru&&fotoCur&&!fotoChg){asli={src:fotoCur
 function cat1(el,c){el.classList.remove('o-b','o-k','o-h','o-m');if(c)el.classList.add('o-'+c)}
 const muatOCR=n=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=n;s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});
 const OCRm={};
-/* satu file mesin gabungan: ocr-final.js */
-async function bacaGanda(L){if(!window.bacaBerat)await muatOCR('ocr-final.js');return window.bacaBerat(L)}
+/* mesin OCR: ocr-v4.js */
+async function bacaGanda(L){if(!window.bacaBerat)await muatOCR('ocr-v4.js');return window.bacaBerat(L)}
 async function isiOCR(f,fo,sw){if(fo.querySelector('.spin'))return;const src=fotoCur,sp=document.createElement('span');sp.className='spin';sw.closest('label').parentElement.appendChild(sp);sw.disabled=true;
  try{
   const u=asli&&asli.src===src?URL.createObjectURL(asli.file):null;let w;try{const z=tajam?await jadiTajam(src,tajam):null;w=await bacaGanda([u,src,z].filter(Boolean))}finally{u&&URL.revokeObjectURL(u)}if(f.isConnected&&fotoCur===src)tulisOCR(f,w)}
