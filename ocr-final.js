@@ -49,7 +49,7 @@ function Xa(e){
   ranked.sort((a,b)=>b.score-a.score);
   return ranked[0]?.w||null;
 }
-function _r(e,r){let o=e.filter(a=>a.v>=8e3&&a.v<2e4),i=e.filter(a=>a.v>=2e4&&a.v<7e4);for(let a of o)for(let c of i){let h=c.y>a.y,l=h?c.v+a.v:c.v,d=h?c.v:c.v-a.v,y=h?l:d,w={g:l,t:a.v,n:d};if(!(d<=0||l>7e4)){if(e.some(g=>g!==a&&g!==c&&g.v!==y&&g.v%1e4===y%1e4))return w;if(r&&!h)return{...w,yakin:!1}}}return null}async function Ka(e,r,o,i){
+function _r(e,r){let o=e.filter(a=>a.v>=8e3&&a.v<2e4),i=e.filter(a=>a.v>=2e4&&a.v<7e4);for(let a of o)for(let c of i){let h=c.y>a.y,l=h?c.v+a.v:c.v,d=h?c.v:c.v-a.v,y=h?l:d,w={g:l,t:a.v,n:d};if(!(d<=0||l>7e4)){if(e.some(g=>g!==a&&g!==c&&g.v===y))return w;if(r&&!h)return{...w,yakin:!1}}}return null}async function Ka(e,r,o,i){
   let a=await Ya(e,r);
   // Suppress near-identical overlapping detector boxes before recognition.
   // The overlap ratio uses the smaller box, so adjacent ticket fields remain.
@@ -120,7 +120,7 @@ window.bacaBerat=async function(sources){
               /* hasil v5 yang bertentangan dengan dugaan v4 tetap ditandai belum yakin */
               return weak&&(weak.g!==a.g||weak.t!==a.t)?{...a,yakin:false}:a;
             }
-            if(weak&&weak.g===a.g&&weak.t===a.t&&engine==="v5") return {...a,yakin:true};
+            
             weak=weak||a;
             break;
           }
