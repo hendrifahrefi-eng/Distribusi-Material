@@ -1909,13 +1909,8 @@ function tgOCR(){pasangTajam();if(asliBaru&&fotoCur&&!fotoChg){asli={src:fotoCur
 function cat1(el,c){el.classList.remove('o-b','o-k','o-h','o-m');if(c)el.classList.add('o-'+c)}
 const muatOCR=n=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=n;s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});
 const OCRm={};
-/* v5 membaca dulu; v4 membantu bila v5 gagal, kosong, atau belum yakin */
-async function bacaGanda(L){let galat=0;
- const baca=async n=>{try{if(!OCRm[n]){await muatOCR(n);OCRm[n]=window.bacaBerat}return await OCRm[n](L)}catch(e){galat++;return null}};
- const a=await baca('ocr-v5.js');if(a&&a.yakin!==false)return a;
- const b=await baca('ocr-v4.js');if(galat>1)throw new Error('OCR gagal');
- if(a&&b){if(a.g===b.g&&a.t===b.t)return{...a,yakin:true};return b.yakin!==false?{...b,yakin:false}:a}
- return a||(b&&{...b})}
+/* satu file mesin gabungan: ocr-final.js */
+async function bacaGanda(L){if(!window.bacaBerat)await muatOCR('ocr-final.js');return window.bacaBerat(L)}
 async function isiOCR(f,fo,sw){if(fo.querySelector('.spin'))return;const src=fotoCur,sp=document.createElement('span');sp.className='spin';sw.closest('label').parentElement.appendChild(sp);sw.disabled=true;
  try{
   const u=asli&&asli.src===src?URL.createObjectURL(asli.file):null;let w;try{const z=tajam?await jadiTajam(src,tajam):null;w=await bacaGanda([u,src,z].filter(Boolean))}finally{u&&URL.revokeObjectURL(u)}if(f.isConnected&&fotoCur===src)tulisOCR(f,w)}
