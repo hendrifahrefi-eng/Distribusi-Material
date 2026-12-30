@@ -65,7 +65,7 @@ nav,#toast,.np,.hd{display:none!important}.ph{display:block}body{display:block;b
 .fo img{max-width:100%;max-height:220px;border-radius:10px;cursor:zoom-in;object-fit:contain}
 .fo svg{width:34px;height:34px}
 @media(max-width:800px){.mdl.full{padding:0;align-items:stretch}.mdl.full .mb{max-height:none;height:100%;border-radius:0;padding-top:calc(14px + env(safe-area-inset-top,0px))}}
-.fs{margin-bottom:12px}.fs.st{position:sticky;top:0;z-index:5;background:var(--card);padding:4px 0 8px;border-bottom:1px solid var(--bd)}html.kbd .fs.st{position:static}.fs.st.masuk{animation:fsMasuk .28s ease-out}@keyframes fsMasuk{from{transform:translateY(-100%)}to{transform:none}}
+.fs{margin-bottom:12px}.fs.st{position:sticky;top:0;z-index:5;background:var(--card);padding:4px 0 8px;border-bottom:1px solid var(--bd)}html.kbd .fs.st{position:static}
 .zw{position:relative;width:100%}.zi{width:100%;height:min(calc(var(--vh1,1vh)*36),320px);overflow:hidden;border-radius:10px;background:#000;display:flex;align-items:center;justify-content:center;touch-action:pan-y;cursor:zoom-in}
 .fo .zi img{max-width:100%;max-height:100%;border-radius:0;cursor:inherit;transform-origin:center;user-select:none;-webkit-user-drag:none}
 .xw{position:relative}.xw input,.xw select{padding-right:34px}.xw.has input,.xw.has select{padding-right:54px}.xw .xb{position:absolute;right:24px;top:50%;transform:translateY(-50%);width:30px;height:30px;padding:0;border:0;background:none;color:var(--mu);display:none;align-items:center;justify-content:center;cursor:pointer;min-height:0}.xw.has .xb{display:flex}.xw .xb svg{width:20px;height:20px}.xw input[type=date],.xw input[type=time]{padding-right:11px}.xw input[type=date],.xw input[type=time]{font-size:15px;padding-left:9px}.xw.has input[type=date],.xw.has input[type=time]{padding-right:58px}.xw input[type=date]~.xb,.xw input[type=time]~.xb{right:34px}
@@ -1717,9 +1717,10 @@ window.startDistribusiApp=boot;
  const closeKeyboardMode=()=>{
    if(!wasOpen)return;
    wasOpen=false;
-   const fs=document.querySelector('#md .fs.st'),mb=fs&&fs.closest('.mb'),lepas=mb&&fs.getBoundingClientRect().top<mb.getBoundingClientRect().top-8;
+   const fs=document.querySelector('#md .fs.st'),mb=fs&&fs.closest('.mb'),awal=fs?fs.getBoundingClientRect().top:0;
    root.classList.remove('kbd');root.classList.remove('kbo');
-   if(lepas){fs.classList.add('masuk');setTimeout(()=>fs.classList.remove('masuk'),320)}
+   /* luncurkan dari posisi foto saat ini ke posisi atas, sekali saja */
+   if(fs&&fs.animate){const h=fs.offsetHeight,d=Math.max(-h,awal-fs.getBoundingClientRect().top);if(d<-4)fs.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.25,.8,.35,1)'})}
    set('--kb','0px');
    set('--kbp','0px');
    base=H();
@@ -1748,7 +1749,7 @@ window.startDistribusiApp=boot;
        clearTimeout(releaseTimer);
        releaseTimer=setTimeout(()=>{
          if(!isField(document.activeElement)||base-H()<=110)closeKeyboardMode();
-       },reduced?180:40);
+       },220); /* tunggu keyboard selesai bergerak */
      }
    }else if(!field){
      base=H();
