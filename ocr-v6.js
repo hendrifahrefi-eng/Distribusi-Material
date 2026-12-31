@@ -155,6 +155,21 @@ function cropRows(img,found){
   c.getContext("2d").drawImage(img,x0,y0,x1-x0,y1-y0,0,0,c.width,c.height);
   return enhance(c);
 }
+// Cari 3 kotak yang tersusun tegak & rata kanan (pola GROSS/TARE/NETTO), di mana pun letaknya.
+function urutkan(boxes,W,H){
+  const kanan=b=>b.x+b.w/2;
+  const bawah=a=>boxes.filter(b=>b!==a&&b.y-a.y>a.h*0.4&&b.y-a.y<a.h*2.2&&Math.abs(kanan(b)-kanan(a))<a.h*1.3&&b.w/a.w>0.75&&b.w/a.w<1.33&&b.w/b.h<9).sort((p,q)=>p.y-q.y)[0];
+  const skor=new Map();
+  for(const a of boxes){
+    if(a.w/a.h<1.8||a.w/a.h>9)continue;
+    const b=bawah(a),c=b&&bawah(b);if(!c)continue;
+    // makin rata kanan dan makin seragam jaraknya, makin diprioritaskan
+    const s=(Math.abs(kanan(a)-kanan(b))+Math.abs(kanan(b)-kanan(c))+Math.abs((b.y-a.y)-(c.y-b.y)))/a.h;
+    for(const k of [a,b,c])if(!skor.has(k)||s<skor.get(k))skor.set(k,s);
+  }
+  const jarak=b=>Math.abs(b.x/W-0.35)+Math.abs(b.y/H-0.5);
+  return boxes.sort((a,b)=>(skor.get(a)??9+jarak(a))-(skor.get(b)??9+jarak(b)));
+}
 window.bacaBerat=async function([url]){
   const bmp=await createImageBitmap(await(await fetch(url)).blob(),{imageOrientation:"from-image"});
   const k=Math.min(1,2000/Math.max(bmp.width,bmp.height));
@@ -162,8 +177,7 @@ window.bacaBerat=async function([url]){
   const start=performance.now(),log=[];let partial=null,found=[];
   async function pass(nama,img,side,max=Infinity){
     const t0=performance.now(),boxes=await detect(img,side,"none"),items=[];
-    const rank=b=>Math.abs(b.x/img.width-0.32)+Math.abs(b.y/img.height-0.6);
-    boxes.sort((a,b)=>rank(a)-rank(b));
+    urutkan(boxes,img.width,img.height);
     let r=null;
     for(const b of boxes.slice(0,max)){
       const {text,alts}=await read(img,b);
