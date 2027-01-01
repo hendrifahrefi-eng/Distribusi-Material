@@ -1955,7 +1955,7 @@ function pasangTajam(){const fo=document.querySelector('#md #fb .fo:not(.fc)'),f
 #md .tj input::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--pr);border:3px solid #fff}</style>
 <style>#scan{position:fixed;inset:0;z-index:9999;background:#000;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0) 8px env(safe-area-inset-bottom,0)}
 #scan .sv{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;container-type:size}#scan .sw2{position:relative;overflow:hidden;width:min(100cqw,calc(100cqh * var(--r,1.78)))}#scan video{width:100%;display:block}
-#scan .sf{position:absolute;border:3px solid #fff;box-shadow:0 0 0 999px #0007}#scan p{text-align:center;font-weight:700;margin:8px}#scan .sb{display:flex;gap:10px;justify-content:center;padding-bottom:10px}
+#scan .sf{position:absolute;border:3px solid #fff;box-shadow:0 0 0 999px #0007}#scan p{text-align:center;font-weight:700;margin:8px}#scan .sb{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding-bottom:10px}
 @media(orientation:landscape){#scan{flex-direction:row;align-items:center}#scan .sv{height:100%}#scan p{width:22%}#scan .sb{flex-direction:column}}
 #ujicoba{position:fixed;top:env(safe-area-inset-top,0);left:50%;transform:translateX(-50%);z-index:9998;background:#eab308;color:#000;font:700 10px sans-serif;padding:1px 8px;pointer-events:none}</style>
 <script>
@@ -1963,16 +1963,24 @@ function pasangTajam(){const fo=document.querySelector('#md #fb .fo:not(.fc)'),f
 async function scanBuka(){
  const f=document.querySelector('#md #fb')?.closest('form');if(!f||document.getElementById('scan'))return;
  const o=document.createElement('div');o.id='scan';
- o.innerHTML=`<div class="sv"><div class="sw2"><video playsinline muted></video><div class="sf"></div></div></div><p role="status">Membuka kamera…</p><div class="sb"><button type="button" class="b" data-a="shot">Ambil manual</button><button type="button" class="b g" data-a="x">Batal</button></div>`;
+ o.innerHTML=`<div class="sv"><div class="sw2"><video playsinline muted></video><div class="sf"></div></div></div><p role="status">Membuka kamera…</p><div class="sb"><button type="button" class="b" data-a="ocr">OCR ON</button><button type="button" class="b g" data-a="rot">Bingkai: Auto</button><button type="button" class="b g" data-a="x">Batal</button></div>`;
  document.body.appendChild(o);
  const v=o.querySelector('video'),wrap=o.querySelector('.sw2'),fr=o.querySelector('.sf'),msg=o.querySelector('p');
- let stream=null,hidup=true,last='',antre=Promise.resolve(),prev=null;
+ let stream=null,hidup=true,last='',antre=Promise.resolve(),prev=null,aktif=true,mode=0,miring=0,balik=false,sesi=0;
+ // rot: putaran gambar (derajat) agar tulisan tegak sebelum dibaca
+ const dasar=()=>miring||-90, tegakLayar=()=>v.videoHeight>v.videoWidth, vertikal=()=>mode===2||(mode===0&&tegakLayar()&&miring!==0), rot=()=>vertikal()&&tegakLayar()?(balik?-dasar():dasar()):0;
+ // Sensor gerak: tahu HP dipegang mendatar walau putar otomatis dimatikan.
+ const gerak=e=>{const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;let m=miring;
+  if(Math.abs(a.x)>6.5&&Math.abs(a.x)>Math.abs(a.y)*1.4)m=a.x>0?-90:90;else if(Math.abs(a.y)>6.5&&Math.abs(a.y)>Math.abs(a.x)*1.4)m=0;
+  if(m!==miring){miring=m;balik=false;last='';sesi++;pasang()}};
+ window.DeviceMotionEvent?.requestPermission?.().catch(()=>{});addEventListener('devicemotion',gerak);
+ const putar=(c,d)=>{if(!d)return c;const o=kanvas(c.height,c.width),x=o.getContext('2d');x.translate(o.width/2,o.height/2);x.rotate(d*Math.PI/180);x.drawImage(c,-c.width/2,-c.height/2);return o};
  const say=t=>msg.textContent=t;
- const tutup=()=>{hidup=false;stream&&stream.getTracks().forEach(t=>t.stop());o.remove();removeEventListener('popstate',tutup)};
+ const tutup=()=>{hidup=false;stream&&stream.getTracks().forEach(t=>t.stop());o.remove();removeEventListener('popstate',tutup);removeEventListener('devicemotion',gerak)};
  addEventListener('popstate',tutup);
  const kanvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
  const grab=()=>{const c=kanvas(v.videoWidth,v.videoHeight);c.getContext('2d').drawImage(v,0,0);return c};
- const kotak=(w,h)=>{const a=w*.9,b=Math.min(a*.55,h*.8);return[(w-a)/2,(h-b)/2,a,b].map(Math.round)};
+ const kotak=(w,h)=>{let a=w*.9,b=Math.min(a*.55,h*.8);if(vertikal()){b=h*.9;a=Math.min(b*.55,w*.85)}return[(w-a)/2,(h-b)/2,a,b].map(Math.round)};
  const potong=c=>{const[x,y,w,h]=kotak(c.width,c.height),p=kanvas(w,h);p.getContext('2d').drawImage(c,x,y,w,h,0,0,w,h);return p};
  const pasang=()=>{const W=v.videoWidth,H=v.videoHeight;if(!W)return;const[x,y,w,h]=kotak(W,H);prev=null;wrap.style.setProperty('--r',W/H);
   Object.assign(fr.style,{left:x/W*100+'%',top:y/H*100+'%',width:w/W*100+'%',height:h/H*100+'%'})};
@@ -1986,22 +1994,23 @@ async function scanBuka(){
   p.toBlob(b=>{if(b&&f.isConnected){fotoChg=true;fotoIn({files:[new File([b],'scan.jpg',{type:'image/jpeg'})]})}ok()},'image/jpeg',.85)});
  const selesai=async(c,r)=>{tutup();await pakaiFoto(c);if(f.isConnected&&r)tulisOCR(f,r);
   toast(!r?'Foto masuk, angka tidak terbaca. Isi manual.':r.yakin===false?'Periksa angka kuning ke foto.':'Angka terisi. Cocokkan dengan foto, lalu Simpan.')};
- o.onclick=async e=>{const a=e.target.dataset.a;if(a==='x')tutup();
-  if(a==='shot'&&stream&&v.videoWidth){const c=grab();hidup=false;e.target.disabled=true;v.pause();say('Membaca foto…');let r=null;
-   try{r=await ocr(potong(c),false);if(!r||r.yakin===false){const u=await ocr(c,false);if(u&&(u.yakin||!r))r=u}}catch(x){toast('Pembaca tiket gagal dimuat. Cek internet.')}
-   if(o.isConnected)selesai(c,r)}};
+ o.onclick=e=>{const t=e.target,a=t.dataset.a;if(a==='x')return tutup();
+  if(a==='ocr'){aktif=!aktif;sesi++;last='';t.textContent=aktif?'OCR ON':'OCR OFF';t.className=aktif?'b':'b g';say(aktif?'Paskan GROSS, TARE, NETTO di dalam bingkai.':'OCR nonaktif.')}
+  if(a==='rot'){mode=(mode+1)%3;balik=false;last='';sesi++;t.textContent='Bingkai: '+['Auto','Mendatar','Tegak'][mode];pasang()}};
  try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}});
   if(!o.isConnected)return s.getTracks().forEach(t=>t.stop());
   stream=s;v.onresize=pasang;v.srcObject=s;await v.play();pasang()}
  catch(e){return say('Kamera tidak bisa dibuka ('+e.name+'). Izinkan kamera, atau pakai tombol Kamera / Galeri.')}
  say('Paskan GROSS, TARE, NETTO di dalam bingkai.');
  while(hidup&&o.isConnected){await new Promise(ok=>setTimeout(ok,300));if(!hidup||!o.isConnected)break;if(!f.isConnected){tutup();break}
-  const c=grab(),p=potong(c),w=mutu(p);if(w){say(w);continue}
+  if(!aktif)continue;
+  const c=grab(),d=rot(),p=putar(potong(c),d),w=mutu(p),no=sesi;if(w){say(w);continue}
   say(last?'Terbaca, memastikan sekali lagi…':'Membaca… tahan posisi.');
   let r;try{r=await ocr(p,true)}catch(e){say('Pembaca tiket gagal dimuat. Cek internet.');break}
   if(!hidup||!o.isConnected)break;
-  if(!r||!r.yakin){last='';say(r?'Angka belum pasti. Luruskan atau dekatkan tiket.':'Angka belum terbaca.');continue}
-  const kunci=[r.g,r.t,r.n].join();if(kunci===last){navigator.vibrate&&navigator.vibrate(150);selesai(c,r);break}last=kunci}
+  if(no!==sesi)continue;
+  if(!r||!r.yakin){if(d&&!last)balik=!balik;last='';say(r?'Angka belum pasti. Luruskan atau dekatkan tiket.':'Angka belum terbaca.');continue}
+  const kunci=[r.g,r.t,r.n].join();if(kunci===last){navigator.vibrate&&navigator.vibrate(150);selesai(putar(c,d),r);break}last=kunci}
 }
 document.body.insertAdjacentHTML('beforeend','<div id="ujicoba">TESTING</div>');
 </script>
