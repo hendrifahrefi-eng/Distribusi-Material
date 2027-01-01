@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f766e"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><script>try{if(localStorage.getItem("dm_auth")==="1"){document.documentElement.classList.add("auth-pending");setTimeout(function(){document.documentElement.classList.remove("auth-pending")},8000)}}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>Distribusi Material</title>
+<title>PWA testing</title>
 <script>try{var t=localStorage.getItem('mdm_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 :root{--bg:#f3f6f8;--card:#fff;--tx:#17212b;--mu:#66727f;--bd:#e3e8ee;--pr:#0f766e;--pr2:#14b8a6;--ok:#16a34a;--wn:#d97706;--in:#2563eb;--rd:#dc2626;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -264,7 +264,7 @@ html.kbd.kbo #md .mb{max-height:calc(var(--vvh,100dvh) - 8px);padding-bottom:cal
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
-const KEY='mdm_v1',DRIVE_CLIENT_ID='1096039228956-fhjd8797m8bvjqv1ib9j8pabr1floprc.apps.googleusercontent.com',$=s=>document.querySelector(s);
+const KEY='ujicoba_mdm_v1',DRIVE_CLIENT_ID='1096039228956-fhjd8797m8bvjqv1ib9j8pabr1floprc.apps.googleusercontent.com',$=s=>document.querySelector(s);
 const N=(n,d=1)=>Number(n||0).toLocaleString('id-ID',{maximumFractionDigits:d});
 const moneyDigits=v=>String(v??'').replace(/[^0-9]/g,'');
 const fmtMoney=v=>{const d=moneyDigits(v);return d?Number(d).toLocaleString('id-ID',{maximumFractionDigits:0}):''};
@@ -278,7 +278,7 @@ function seed(){const k={8:'BA 8123 XX',9:'BA 9456 YY'};const d=[[46321,9,25],[4
  const f=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];d[0][1]=8;d[2][1]=8;
  return{cur:'PO.02',pos:[{no:'PO.02',kons:'PT.IGASAR',nilai:200}],rows:d.map((x,i)=>({id:i+1,tgl:ser(x[0]),po:'PO.02',do:'DO-'+String(i+1).padStart(3,'0'),kend:k[x[1]],ton:x[2],lok:'Lokasi contoh'}))}}
 let S=seed(),LF=null,dirty=false,saving=null;
-try{if(window.localforage){localforage.config({driver:[localforage.INDEXEDDB,localforage.LOCALSTORAGE],name:'distribusi_material',storeName:'app_data',description:'Data Distribusi Material'});LF=localforage}}catch(e){console.error(e)}
+try{if(window.localforage){localforage.config({driver:[localforage.INDEXEDDB,localforage.LOCALSTORAGE],name:'distribusi_ujicoba',storeName:'app_data',description:'Data Distribusi Material'});LF=localforage}}catch(e){console.error(e)}
 async function loadStore(){
  let d=null;
  try{if(LF){await LF.ready();d=await LF.getItem(KEY)}}catch(e){console.error('localForage gagal dibaca',e)}
@@ -545,7 +545,7 @@ function fotoUI(){const b=$('#fb');if(!b)return;fotoApply(b);queueMicrotask(tgOC
  const cam='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg>';
  const inp='';
  if(fotoArea==='c'){b.innerHTML=`<div class="fo fc"><button type="button" class="ab" onclick="fotoAr('c')" title="Tampilkan area foto" aria-label="Tampilkan area foto">${AR_I}<span>Area</span></button><span>${fotoCur?'Foto tersimpan (area disembunyikan)':fotoLbl+' (area disembunyikan)'}</span></div>`;return}
- if(!fotoCur||fotoChg){b.innerHTML=`<div class="fo">${arTL()}${cam}<span>${fotoCur?'Pilih foto pengganti':fotoLbl+' (opsional)'}</span><div class="row fa" style="margin:0"><label class="b s fl">Kamera<input type="file" accept="image/*" capture="environment" onchange="fotoIn(this)"></label><label class="b s fl">Galeri<input type="file" accept="image/*" onchange="fotoIn(this)"></label>${fotoCur?'<button type="button" class="b g s" onclick="fotoChg=false;fotoUI()">Batal</button>':''}</div></div>${inp}`;return}
+ if(!fotoCur||fotoChg){b.innerHTML=`<div class="fo">${arTL()}${cam}<span>${fotoCur?'Pilih foto pengganti':fotoLbl+' (opsional)'}</span><div class="row fa" style="margin:0"><label class="b s fl">Kamera<input type="file" accept="image/*" capture="environment" onchange="fotoIn(this)"></label><label class="b s fl">Galeri<input type="file" accept="image/*" onchange="fotoIn(this)"></label>${fotoLbl==='Foto pengiriman'?'<button type="button" class="b s" onclick="scanBuka()">Scan OCR</button>':''}${fotoCur?'<button type="button" class="b g s" onclick="fotoChg=false;fotoUI()">Batal</button>':''}</div></div>${inp}`;return}
  b.innerHTML=`<div class="fo${efOpen()?'':' eh'}"><div class="zw"><div class="zi" id="zi"><img id="zimg" src="${fotoCur}" alt="${fotoLbl}" draggable="false"></div>${arTL()}${arBR()}</div><button type="button" class="eft" aria-expanded="${efOpen()}" onclick="efTog(this)">${efLbl(efOpen())}</button><div class="fi"><button type="button" class="b g s" title="Ganti foto" aria-label="Ganti foto" onclick="fotoChg=true;fotoUI()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></button><button type="button" class="b g s" title="Putar foto" aria-label="Putar foto" onclick="fotoRot()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button><button type="button" class="b g s" title="Potong foto" aria-label="Potong foto" onclick="fotoCrop()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg></button><button type="button" class="b r s" title="Hapus foto" aria-label="Hapus foto" onclick="fotoDel(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg></button></div></div>`;fotoInline()}
 /* tinggi kotak foto dikunci ke tinggi layar penuh, tidak ikut keyboard */
 (()=>{let w=0,h=0;const f=()=>{if(innerWidth!==w){w=innerWidth;h=innerHeight}else if(innerHeight>h)h=innerHeight;else return;document.documentElement.style.setProperty('--vh1',h/100+'px')};addEventListener('resize',f);f()})();
@@ -846,7 +846,7 @@ function driveCfg(){S.cfg=S.cfg||{};if(!S.cfg.driveClientId)S.cfg.driveClientId=
 function driveSetStatus(t,ok){const e=document.getElementById('driveStatus');if(e){e.textContent=t;e.style.background=ok?'#dcfce7':'var(--bg)';e.style.color=ok?'#166534':'var(--mu)'}}
 function driveSaveClientId(){return toast('Client ID sudah terpasang otomatis pada aplikasi')}
 function driveLoadGIS(){return new Promise((resolve,reject)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return resolve();let n=0;const t=setInterval(()=>{n++;if(window.google&&google.accounts&&google.accounts.oauth2){clearInterval(t);resolve()}else if(n>40){clearInterval(t);reject(new Error('Layanan Google Identity belum termuat. Periksa koneksi internet.'))}},150)})}
-async function driveConnect(){try{const id=driveCfg().driveClientId;if(!id)return toast('Konfigurasi Google Drive belum tersedia');await driveLoadGIS();driveTokenClient=google.accounts.oauth2.initTokenClient({client_id:id,scope:DRIVE_SCOPE,callback:async(resp)=>{if(resp.error){driveSetStatus('Gagal terhubung',false);toast('Google Drive: '+resp.error);return}driveToken=resp.access_token;driveTokenExpiry=Date.now()+(Number(resp.expires_in)||3600)*1000;driveSetStatus('Terhubung',true);toast('Google Drive berhasil dihubungkan');try{driveBusy=true;await driveEnsureFolder();driveBusy=false;await driveListBackups()}catch(e){driveBusy=false;console.error(e);toast('Drive terhubung, tetapi folder backup gagal diperiksa: '+e.message)}}});driveTokenClient.requestAccessToken({prompt:'consent'});}catch(e){console.error(e);toast(e.message||'Tidak dapat menghubungkan Google Drive')}}
+async function driveConnect(){return toast("Google Drive dimatikan di versi testing");try{const id=driveCfg().driveClientId;if(!id)return toast('Konfigurasi Google Drive belum tersedia');await driveLoadGIS();driveTokenClient=google.accounts.oauth2.initTokenClient({client_id:id,scope:DRIVE_SCOPE,callback:async(resp)=>{if(resp.error){driveSetStatus('Gagal terhubung',false);toast('Google Drive: '+resp.error);return}driveToken=resp.access_token;driveTokenExpiry=Date.now()+(Number(resp.expires_in)||3600)*1000;driveSetStatus('Terhubung',true);toast('Google Drive berhasil dihubungkan');try{driveBusy=true;await driveEnsureFolder();driveBusy=false;await driveListBackups()}catch(e){driveBusy=false;console.error(e);toast('Drive terhubung, tetapi folder backup gagal diperiksa: '+e.message)}}});driveTokenClient.requestAccessToken({prompt:'consent'});}catch(e){console.error(e);toast(e.message||'Tidak dapat menghubungkan Google Drive')}}
 function driveAuth(){if(!driveToken||Date.now()>driveTokenExpiry-30000)throw new Error('Sesi Google Drive berakhir. Hubungkan kembali Google Drive.');return {'Authorization':'Bearer '+driveToken}}
 async function driveApi(url,opts={}){const r=await fetch(url,{...opts,headers:{...driveAuth(),...(opts.headers||{})}});if(!r.ok){let msg='HTTP '+r.status;try{const j=await r.json();msg=j.error?.message||msg}catch(e){}throw new Error(msg)}return r.status===204?null:r.json()}
 async function driveEnsureFolder(){if(driveCfg().driveFolderId){try{await driveApi('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(driveCfg().driveFolderId)+'?fields=id,name');return driveCfg().driveFolderId}catch(e){driveCfg().driveFolderId=''}}const q=encodeURIComponent("name='Backup Distribusi Material' and mimeType='application/vnd.google-apps.folder' and trashed=false");const found=await driveApi('https://www.googleapis.com/drive/v3/files?q='+q+'&pageSize=10&fields=files(id,name)');let f=(found.files||[])[0];if(!f)f=await driveApi('https://www.googleapis.com/drive/v3/files?fields=id,name',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Backup Distribusi Material',mimeType:'application/vnd.google-apps.folder'})});driveCfg().driveFolderId=f.id;await persist();return f.id}
@@ -1953,5 +1953,57 @@ function pasangTajam(){const fo=document.querySelector('#md #fb .fo:not(.fc)'),f
 #md .tj input{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:8px!important;min-height:0!important;padding:0!important;margin:0;border:0!important;border-radius:8px!important;background:linear-gradient(90deg,var(--pr) var(--v),var(--bd) var(--v))!important;touch-action:pan-y}
 #md .tj input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--pr);border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35)}
 #md .tj input::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--pr);border:3px solid #fff}</style>
+<style>#scan{position:fixed;inset:0;z-index:9999;background:#000;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0) 8px env(safe-area-inset-bottom,0)}
+#scan .sv{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;container-type:size}#scan .sw2{position:relative;overflow:hidden;width:min(100cqw,calc(100cqh * var(--r,1.78)))}#scan video{width:100%;display:block}
+#scan .sf{position:absolute;border:3px solid #fff;box-shadow:0 0 0 999px #0007}#scan p{text-align:center;font-weight:700;margin:8px}#scan .sb{display:flex;gap:10px;justify-content:center;padding-bottom:10px}
+@media(orientation:landscape){#scan{flex-direction:row;align-items:center}#scan .sv{height:100%}#scan p{width:22%}#scan .sb{flex-direction:column}}
+#ujicoba{position:fixed;top:env(safe-area-inset-top,0);left:50%;transform:translateX(-50%);z-index:9998;background:#eab308;color:#000;font:700 10px sans-serif;padding:1px 8px;pointer-events:none}</style>
+<script>
+/* Scan OCR: kamera pintar -> foto pengiriman + Gross/Tare/Netto */
+async function scanBuka(){
+ const f=document.querySelector('#md #fb')?.closest('form');if(!f||document.getElementById('scan'))return;
+ const o=document.createElement('div');o.id='scan';
+ o.innerHTML=`<div class="sv"><div class="sw2"><video playsinline muted></video><div class="sf"></div></div></div><p role="status">Membuka kamera…</p><div class="sb"><button type="button" class="b" data-a="shot">Ambil manual</button><button type="button" class="b g" data-a="x">Batal</button></div>`;
+ document.body.appendChild(o);
+ const v=o.querySelector('video'),wrap=o.querySelector('.sw2'),fr=o.querySelector('.sf'),msg=o.querySelector('p');
+ let stream=null,hidup=true,last='',antre=Promise.resolve(),prev=null;
+ const say=t=>msg.textContent=t;
+ const tutup=()=>{hidup=false;stream&&stream.getTracks().forEach(t=>t.stop());o.remove();removeEventListener('popstate',tutup)};
+ addEventListener('popstate',tutup);
+ const kanvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+ const grab=()=>{const c=kanvas(v.videoWidth,v.videoHeight);c.getContext('2d').drawImage(v,0,0);return c};
+ const kotak=(w,h)=>{const a=w*.9,b=Math.min(a*.55,h*.8);return[(w-a)/2,(h-b)/2,a,b].map(Math.round)};
+ const potong=c=>{const[x,y,w,h]=kotak(c.width,c.height),p=kanvas(w,h);p.getContext('2d').drawImage(c,x,y,w,h,0,0,w,h);return p};
+ const pasang=()=>{const W=v.videoWidth,H=v.videoHeight;if(!W)return;const[x,y,w,h]=kotak(W,H);prev=null;wrap.style.setProperty('--r',W/H);
+  Object.assign(fr.style,{left:x/W*100+'%',top:y/H*100+'%',width:w/W*100+'%',height:h/H*100+'%'})};
+ const ocr=(c,live)=>{const j=antre.then(async()=>{if(!window.bacaBerat)await muatOCR('ocr-v6.js');window.V6_LIVE=live;try{return await window.bacaBerat([c.toDataURL('image/jpeg',.92)])}finally{window.V6_LIVE=false}});antre=j.catch(()=>{});return j};
+ const mutu=c=>{const t=kanvas(64,36),x=t.getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0,64,36);const d=x.getImageData(0,0,64,36).data,g=[];let s=0,k=0,m=0;
+  for(let i=0;i<d.length;i+=4){const y=.3*d[i]+.59*d[i+1]+.11*d[i+2];g.push(y);s+=y;if(y>250)k++}
+  if(prev)g.forEach((y,i)=>m+=Math.abs(y-prev[i]));prev=g;
+  return m/g.length>14?'Tahan HP, jangan bergerak.':s/g.length<60?'Terlalu gelap.':k/g.length>.12?'Terlalu silau, miringkan tiket.':''};
+ // Foto hanya masuk ke form; tersimpan saat form disimpan.
+ const pakaiFoto=c=>new Promise(ok=>{const k=Math.min(1,1280/Math.max(c.width,c.height)),p=kanvas(Math.round(c.width*k),Math.round(c.height*k));p.getContext('2d').drawImage(c,0,0,p.width,p.height);
+  p.toBlob(b=>{if(b&&f.isConnected){fotoChg=true;fotoIn({files:[new File([b],'scan.jpg',{type:'image/jpeg'})]})}ok()},'image/jpeg',.85)});
+ const selesai=async(c,r)=>{tutup();await pakaiFoto(c);if(f.isConnected&&r)tulisOCR(f,r);
+  toast(!r?'Foto masuk, angka tidak terbaca. Isi manual.':r.yakin===false?'Periksa angka kuning ke foto.':'Angka terisi. Cocokkan dengan foto, lalu Simpan.')};
+ o.onclick=async e=>{const a=e.target.dataset.a;if(a==='x')tutup();
+  if(a==='shot'&&stream&&v.videoWidth){const c=grab();hidup=false;e.target.disabled=true;v.pause();say('Membaca foto…');let r=null;
+   try{r=await ocr(potong(c),false);if(!r||r.yakin===false){const u=await ocr(c,false);if(u&&(u.yakin||!r))r=u}}catch(x){toast('Pembaca tiket gagal dimuat. Cek internet.')}
+   if(o.isConnected)selesai(c,r)}};
+ try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}});
+  if(!o.isConnected)return s.getTracks().forEach(t=>t.stop());
+  stream=s;v.onresize=pasang;v.srcObject=s;await v.play();pasang()}
+ catch(e){return say('Kamera tidak bisa dibuka ('+e.name+'). Izinkan kamera, atau pakai tombol Kamera / Galeri.')}
+ say('Paskan GROSS, TARE, NETTO di dalam bingkai.');
+ while(hidup&&o.isConnected){await new Promise(ok=>setTimeout(ok,300));if(!hidup||!o.isConnected)break;if(!f.isConnected){tutup();break}
+  const c=grab(),p=potong(c),w=mutu(p);if(w){say(w);continue}
+  say(last?'Terbaca, memastikan sekali lagi…':'Membaca… tahan posisi.');
+  let r;try{r=await ocr(p,true)}catch(e){say('Pembaca tiket gagal dimuat. Cek internet.');break}
+  if(!hidup||!o.isConnected)break;
+  if(!r||!r.yakin){last='';say(r?'Angka belum pasti. Luruskan atau dekatkan tiket.':'Angka belum terbaca.');continue}
+  const kunci=[r.g,r.t,r.n].join();if(kunci===last){navigator.vibrate&&navigator.vibrate(150);selesai(c,r);break}last=kunci}
+}
+document.body.insertAdjacentHTML('beforeend','<div id="ujicoba">TESTING</div>');
+</script>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))</script>
 </body></html>

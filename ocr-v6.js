@@ -193,6 +193,7 @@ window.bacaBerat=async function([url]){
   // Angka berat ada di urutan awal: kalau 14 kotak belum cocok, langsung pertegas kontras.
   let r=await pass("cepat",base,960,14),tegas;
   if(!r)r=await pass("kontras",tegas=enhance(base),1280);
+  if(window.V6_LIVE){r=r||partial;return r&&{...r,tahap:log.join(" → ")};}
   if(!r&&performance.now()-start<15000)r=await pass("penuh",base,1536);
   if(!r&&found.length&&performance.now()-start<15000)r=await pass("potong",cropRows(base,found),960);
   if(!r&&!found.length&&performance.now()-start<15000)r=await pass("balik",rotate180(tegas),1280);

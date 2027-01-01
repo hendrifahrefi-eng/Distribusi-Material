@@ -1,9 +1,8 @@
 {
- "id": "/Distribusi-Material/",
- "name": "Distribusi Material",
- "short_name": "Distribusi",
- "start_url": "/Distribusi-Material/index.html",
- "scope": "/Distribusi-Material/",
+ "name": "PWA testing",
+ "short_name": "PWA testing",
+ "start_url": "./index.html",
+ "scope": "./",
  "display": "standalone",
  "background_color": "#ffffff",
  "theme_color": "#0f766e",
