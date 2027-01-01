@@ -1976,6 +1976,18 @@ async function scanBuka(){
  window.DeviceMotionEvent?.requestPermission?.().catch(()=>{});addEventListener('devicemotion',gerak);
  const putar=(c,d)=>{if(!d)return c;const o=kanvas(c.height,c.width),x=o.getContext('2d');x.translate(o.width/2,o.height/2);x.rotate(d*Math.PI/180);x.drawImage(c,-c.width/2,-c.height/2);return o};
  const say=t=>msg.textContent=t;
+ let puncak=0,lalu=0,mulaiTunggu=0;
+ const atur=m=>{const t=stream&&stream.getVideoTracks()[0],c=t&&t.getCapabilities?t.getCapabilities():{};
+  return c.focusMode&&c.focusMode.includes(m)?t.applyConstraints({advanced:[{focusMode:m}]}).then(()=>true,()=>false):Promise.resolve(false)};
+ wrap.onclick=async()=>{if(await atur('single-shot'))setTimeout(()=>atur('continuous'),1500);else atur('continuous');puncak=lalu=mulaiTunggu=0;say('Fokus ulang…')};
+ // ketajaman gambar (variasi Laplacian): makin besar makin tajam
+ const tajam=c=>{const w=320,h=Math.max(8,Math.round(c.height*320/c.width)),t=kanvas(w,h),x=t.getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0,w,h);
+  const d=x.getImageData(0,0,w,h).data,g=i=>d[i*4+1];let s=0,s2=0,n=0;
+  for(let y=1;y<h-1;y++)for(let i=y*w+1;i<y*w+w-1;i++){const l=4*g(i)-g(i-1)-g(i+1)-g(i-w)-g(i+w);s+=l;s2+=l*l;n++}
+  return s2/n-(s/n)**2};
+ // tunda baca sampai gambar stabil tajam, paling lama 3 detik
+ const fokus=c=>{const n=tajam(c),siap=n>=puncak*.7&&Math.abs(n-lalu)<=n*.15;puncak=Math.max(n,puncak*.97);lalu=n;
+  if(siap){mulaiTunggu=0;return true}mulaiTunggu=mulaiTunggu||Date.now();return Date.now()-mulaiTunggu>3000};
  const tutup=()=>{hidup=false;stream&&stream.getTracks().forEach(t=>t.stop());o.remove();removeEventListener('popstate',tutup);removeEventListener('devicemotion',gerak)};
  addEventListener('popstate',tutup);
  const kanvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
@@ -1999,7 +2011,7 @@ async function scanBuka(){
   if(a==='rot'){mode=(mode+1)%3;balik=false;last='';sesi++;t.textContent='Bingkai: '+['Auto','Mendatar','Tegak'][mode];pasang()}};
  try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}});
   if(!o.isConnected)return s.getTracks().forEach(t=>t.stop());
-  stream=s;v.onresize=pasang;v.srcObject=s;await v.play();pasang()}
+  stream=s;v.onresize=pasang;v.srcObject=s;await v.play();pasang();atur('continuous')}
  catch(e){return say('Kamera tidak bisa dibuka ('+e.name+'). Izinkan kamera, atau pakai tombol Kamera / Galeri.')}
  say('Paskan GROSS, TARE, NETTO di dalam bingkai.');
  // tunda: bacaan pertama disimpan sambil menunggu konfirmasi dari gambar baru
@@ -2014,6 +2026,7 @@ async function scanBuka(){
   if(!aktif)continue;
   if(tunda&&Date.now()-tunda.waktu>4000){await ambil(tunda,false);break}
   const d=rot(),p=putar(potong(grab()),d),w=mutu(p),no=sesi,kini=prev;if(w){say(w);continue}
+  if(!fokus(p)){say('Menunggu fokus… (ketuk layar untuk fokus ulang)');continue}
   if(jejak&&kini.reduce((s,y,i)=>s+Math.abs(y-jejak.acuan[i]),0)/kini.length>8){jejak=null;fr.innerHTML=''}
   say(tunda?'Terbaca, memastikan…':'Mencari angka… tahan posisi.');
   let r=null;
