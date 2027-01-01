@@ -200,6 +200,22 @@ window.bacaBerat=async function([url]){
   r=r||partial;
   return r&&{...r,tahap:log.join(" → ")};
 };
+// Pelacak: cari susunan 3 kotak angka (GROSS/TARE/NETTO), lalu baca hanya kotak itu.
+async function bacaTiga(img,tiga){
+  const o=[];for(const b of tiga){const {text,alts}=await read(img,b),v=parseWeight(text);if(v===null)return null;o.push([{v,p:1},...alts]);}
+  let top=null;for(const a of o[0])for(const b of o[1])for(const c of o[2]){const p=a.p*b.p*c.p;if(a.v-b.v===c.v&&(!top||p>top.p))top={p,g:a.v,t:b.v,n:c.v};}
+  return top&&{g:top.g,t:top.t,n:top.n,yakin:top.p===1,kotak:tiga};
+}
+window.v6Baca=bacaTiga;
+window.v6Lacak=async function(img){
+  const boxes=await detect(img,960,"none"),kanan=b=>b.x+b.w/2;
+  const bawah=a=>boxes.filter(b=>b!==a&&b.y-a.y>a.h*0.4&&b.y-a.y<a.h*2.2&&Math.abs(kanan(b)-kanan(a))<a.h*1.3&&b.w/a.w>0.75&&b.w/a.w<1.33).sort((p,q)=>p.y-q.y)[0];
+  const calon=[];
+  for(const a of boxes){if(a.w/a.h<1.8||a.w/a.h>8)continue;const b=bawah(a),c=b&&bawah(b);if(c)calon.push({k:[a,b,c],s:(Math.abs(kanan(a)-kanan(b))+Math.abs(kanan(b)-kanan(c)))/a.h});}
+  calon.sort((p,q)=>p.s-q.s);
+  for(const {k} of calon.slice(0,4)){const r=await bacaTiga(img,k);if(r)return r;}
+  return null;
+};
 window.__solve=solve;window.__parse=parseWeight;
 
 })();
