@@ -1955,7 +1955,7 @@ function pasangTajam(){const fo=document.querySelector('#md #fb .fo:not(.fc)'),f
 #md .tj input::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--pr);border:3px solid #fff}</style>
 <style>#scan{position:fixed;inset:0;z-index:9999;background:#000;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0) 8px env(safe-area-inset-bottom,0)}
 #scan .sv{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;container-type:size}#scan .sw2{position:relative;overflow:hidden;width:min(100cqw,calc(100cqh * var(--r,1.78)))}#scan video{width:100%;display:block}
-#scan .sf{position:absolute;border:3px solid #fff;box-shadow:0 0 0 999px #0007}#scan .sf i{position:absolute;border:2px solid #22c55e;border-radius:3px}#scan .sp{position:absolute;display:flex;flex-direction:column;justify-content:center;gap:4%;pointer-events:none;color:#fffb;font:700 11px sans-serif;text-shadow:0 0 3px #000}#scan .sp span{height:16%;margin:0 4%;border:1px dashed #fff8;display:flex;align-items:center;padding:0 4px}#scan .sp.v{writing-mode:vertical-rl;flex-direction:column}#scan .sp.v span{height:auto;width:16%;margin:4% 0;padding:4px 0}#scan .sp.b{transform:rotate(180deg)}#scan small{text-align:center;opacity:.7;margin-bottom:6px}#scan p{text-align:center;font-weight:700;margin:8px}#scan .sb{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding-bottom:10px}
+#scan .sf{position:absolute;border:3px solid #fff;box-shadow:0 0 0 999px #0007}#scan .sf i{position:absolute;border:2px solid #22c55e;border-radius:3px}#scan small{text-align:center;opacity:.7;margin-bottom:6px}#scan p{text-align:center;font-weight:700;margin:8px}#scan .sb{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding-bottom:10px}
 @media(orientation:landscape){#scan{flex-direction:row;align-items:center}#scan .sv{height:100%}#scan p{width:22%}#scan .sb{flex-direction:column}}
 #ujicoba{position:fixed;top:env(safe-area-inset-top,0);left:50%;transform:translateX(-50%);z-index:9998;background:#eab308;color:#000;font:700 10px sans-serif;padding:1px 8px;pointer-events:none}</style>
 <script>
@@ -1963,7 +1963,7 @@ function pasangTajam(){const fo=document.querySelector('#md #fb .fo:not(.fc)'),f
 async function scanBuka(){
  const f=document.querySelector('#md #fb')?.closest('form');if(!f||document.getElementById('scan'))return;
  const o=document.createElement('div');o.id='scan';
- o.innerHTML=`<div class="sv"><div class="sw2"><video playsinline muted></video><div class="sf"></div><div class="sp"><span>GROSS</span><span>TARE</span><span>NETTO</span></div></div></div><p role="status">Membuka kamera…</p><small></small><div class="sb"><button type="button" class="b" data-a="ocr">OCR ON</button><button type="button" class="b g" data-a="rot">Bingkai: Auto</button><button type="button" class="b g" data-a="senter" hidden>🔦 Senter OFF</button><button type="button" class="b g" data-a="lensa" hidden>Ganti lensa</button><button type="button" class="b g" data-a="x">Batal</button></div>`;
+ o.innerHTML=`<div class="sv"><div class="sw2"><video playsinline muted></video><div class="sf"></div></div></div><p role="status">Membuka kamera…</p><small></small><div class="sb"><button type="button" class="b" data-a="ocr">OCR ON</button><button type="button" class="b g" data-a="rot">Bingkai: Auto</button><button type="button" class="b g" data-a="senter" hidden>🔦 Senter OFF</button><button type="button" class="b g" data-a="lensa" hidden>Ganti lensa</button><button type="button" class="b g" data-a="x">Batal</button></div>`;
  document.body.appendChild(o);
  const v=o.querySelector('video'),wrap=o.querySelector('.sw2'),fr=o.querySelector('.sf'),msg=o.querySelector('p');
  let stream=null,hidup=true,last='',antre=Promise.resolve(),prev=null,aktif=true,mode=0,miring=0,balik=false,sesi=0;
@@ -1976,6 +1976,8 @@ async function scanBuka(){
  window.DeviceMotionEvent?.requestPermission?.().catch(()=>{});addEventListener('devicemotion',gerak);
  const putar=(c,d)=>{if(!d)return c;const o=kanvas(c.height,c.width),x=o.getContext('2d');x.translate(o.width/2,o.height/2);x.rotate(d*Math.PI/180);x.drawImage(c,-c.width/2,-c.height/2);return o};
  const say=t=>msg.textContent=t;
+ const mulai=Date.now();let jadi=false,ac=null;try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}
+ const bip=()=>{if(!ac)return;ac.resume();const n=ac.createOscillator(),g=ac.createGain();n.frequency.value=1500;g.gain.value=.3;n.connect(g);g.connect(ac.destination);n.start();n.stop(ac.currentTime+.18)};
  let puncak=0,lalu=0,mulaiTunggu=0;
  const atur=m=>{const t=stream&&stream.getVideoTracks()[0],c=t&&t.getCapabilities?t.getCapabilities():{};
   return c.focusMode&&c.focusMode.includes(m)?t.applyConstraints({advanced:[{focusMode:m}]}).then(()=>true,()=>false):Promise.resolve(false)};
@@ -1988,14 +1990,14 @@ async function scanBuka(){
  // tunda baca sampai gambar stabil tajam, paling lama 3 detik
  const fokus=c=>{const n=tajam(c),siap=n>=puncak*.7&&Math.abs(n-lalu)<=n*.15;puncak=Math.max(n,puncak*.97);lalu=n;
   if(siap){mulaiTunggu=0;return true}mulaiTunggu=mulaiTunggu||Date.now();return Date.now()-mulaiTunggu>3000};
- const tutup=()=>{hidup=false;stream&&stream.getTracks().forEach(t=>t.stop());o.remove();removeEventListener('popstate',tutup);removeEventListener('devicemotion',gerak)};
+ const tutup=()=>{if(hidup&&!jadi)catatScan(f,{hasil:'batal',dtk:(Date.now()-mulai)/1000});hidup=false;stream&&stream.getTracks().forEach(t=>t.stop());o.remove();removeEventListener('popstate',tutup);removeEventListener('devicemotion',gerak)};
  addEventListener('popstate',tutup);
  const kanvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
  const grab=()=>{const c=kanvas(v.videoWidth,v.videoHeight);c.getContext('2d').drawImage(v,0,0);return c};
  const kotak=(w,h)=>{let a=w*.9,b=Math.min(a*.55,h*.8);if(vertikal()){b=h*.9;a=Math.min(b*.55,w*.85)}return[(w-a)/2,(h-b)/2,a,b].map(Math.round)};
  const potong=c=>{const[x,y,w,h]=kotak(c.width,c.height),p=kanvas(w,h);p.getContext('2d').drawImage(c,x,y,w,h,0,0,w,h);return p};
- const pasang=()=>{fr.innerHTML='';const sp=o.querySelector('.sp'),r=rot();sp.className='sp'+(vertikal()&&tegakLayar()?' v'+(r>0?' b':''):'');const W=v.videoWidth,H=v.videoHeight;if(!W)return;const[x,y,w,h]=kotak(W,H);prev=null;wrap.style.setProperty('--r',W/H);
-  Object.assign(fr.style,{left:x/W*100+'%',top:y/H*100+'%',width:w/W*100+'%',height:h/H*100+'%'});sp.style.cssText=fr.style.cssText};
+ const pasang=()=>{fr.innerHTML='';const W=v.videoWidth,H=v.videoHeight;if(!W)return;const[x,y,w,h]=kotak(W,H);prev=null;wrap.style.setProperty('--r',W/H);
+  Object.assign(fr.style,{left:x/W*100+'%',top:y/H*100+'%',width:w/W*100+'%',height:h/H*100+'%'});};
  const ocr=(c,live)=>{const j=antre.then(async()=>{if(!window.bacaBerat)await muatOCR('ocr-v6.js');window.V6_LIVE=live;try{return await window.bacaBerat([c.toDataURL('image/jpeg',.92)])}finally{window.V6_LIVE=false}});antre=j.catch(()=>{});return j};
  const mutu=c=>{const t=kanvas(64,36),x=t.getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0,64,36);const d=x.getImageData(0,0,64,36).data,g=[];let s=0,k=0,m=0;
   for(let i=0;i<d.length;i+=4){const y=.3*d[i]+.59*d[i+1]+.11*d[i+2];g.push(y);s+=y;if(y>250)k++}
@@ -2004,8 +2006,9 @@ async function scanBuka(){
  // Foto hanya masuk ke form; tersimpan saat form disimpan.
  const pakaiFoto=c=>new Promise(ok=>{const k=Math.min(1,1280/Math.max(c.width,c.height)),p=kanvas(Math.round(c.width*k),Math.round(c.height*k));p.getContext('2d').drawImage(c,0,0,p.width,p.height);
   p.toBlob(b=>{if(b&&f.isConnected){fotoChg=true;fotoIn({files:[new File([b],'scan.jpg',{type:'image/jpeg'})]})}ok()},'image/jpeg',.85)});
- const selesai=async(c,r,info)=>{tutup();await pakaiFoto(c);if(f.isConnected&&r)tulisOCR(f,r);
-  toast(!r?'Foto masuk, angka tidak terbaca. Isi manual.':r.yakin===false?'Periksa angka kuning ke foto.':'Angka terisi. Cocokkan dengan foto, lalu Simpan.');if(info)setTimeout(()=>toast(info),2600)};
+ const selesai=async(c,r,info)=>{jadi=true;tutup();const dtk=(Date.now()-mulai)/1000;await pakaiFoto(c);if(f.isConnected&&r)tulisOCR(f,r);
+  catatScan(f,{hasil:r.yakin===false?'kuning':'hijau',dtk,rinci:info});
+  toast((r.yakin===false?'Kuning, cek ke foto':'Angka terisi')+' · '+dtk.toFixed(1)+' dtk')};
  o.onclick=e=>{const t=e.target,a=t.dataset.a;if(a==='x')return tutup();
   if(a==='ocr'){aktif=!aktif;sesi++;last='';t.textContent=aktif?'OCR ON':'OCR OFF';t.className=aktif?'b':'b g';say(aktif?'Paskan GROSS, TARE, NETTO di dalam bingkai.':'OCR nonaktif.')}
   if(a==='lensa'&&lensa.length>1&&!ganti){const id=stream.getVideoTracks()[0].getSettings().deviceId,n=lensa[(lensa.findIndex(x=>x.deviceId===id)+1)%lensa.length].deviceId;buka(n).then(()=>localStorage.setItem('ujicoba_lensa',n),()=>buka(id).catch(()=>say('Lensa tidak bisa dibuka.')))}
@@ -2035,7 +2038,7 @@ async function scanBuka(){
  const tandai=(k,p,d)=>{fr.innerHTML='';(k||[]).forEach(b=>{const x=(b.x-b.w/2)/p.width,y=(b.y-b.h/2)/p.height,w=b.w/p.width,h=b.h/p.height,e=document.createElement('i');
    const [l,t,lw,th]=d===-90?[1-y-h,x,h,w]:d===90?[y,1-x-w,h,w]:[x,y,w,h];
    Object.assign(e.style,{left:l*100+'%',top:t*100+'%',width:lw*100+'%',height:th*100+'%'});fr.appendChild(e)});};
- const ambil=async(h,pasti)=>{if(!pasti)h.r.yakin=false;navigator.vibrate&&navigator.vibrate(150);const info=det(Date.now()-buka0)+' dtk: fokus '+det(waktu.fokus)+', cari '+det(waktu.cari)+', baca '+det(waktu.baca);await selesai(h.foto,h.r,info)};
+ const ambil=async(h,pasti)=>{if(!pasti)h.r.yakin=false;bip();navigator.vibrate&&navigator.vibrate(150);const info='fokus '+det(waktu.fokus)+', cari '+det(waktu.cari)+', baca '+det(waktu.baca);await selesai(h.foto,h.r,info)};
  while(hidup&&o.isConnected){await new Promise(ok=>setTimeout(ok,200));if(!hidup||!o.isConnected)break;if(!f.isConnected){tutup();break}
   if(no0!==sesi){no0=sesi;tunda=jejak=null;fr.innerHTML=''}
   if(!aktif)continue;
@@ -2064,6 +2067,20 @@ async function scanBuka(){
 const siapkan=new MutationObserver(async()=>{if(!document.querySelector('[onclick="scanBuka()"]'))return;siapkan.disconnect();
  try{if(!window.v6Lacak)await muatOCR('ocr-v6.js');const c=document.createElement('canvas');c.width=c.height=64;await window.v6Lacak(c)}catch(e){}});
 siapkan.observe(document.body,{childList:true,subtree:true});
+// Catatan hasil scan: tampil di bawah area foto, disimpan di perangkat (100 terakhir).
+const bacaLog=()=>{try{return JSON.parse(localStorage.getItem('ujicoba_scanlog'))||[]}catch(e){return[]}};
+const simpanLog=l=>{try{localStorage.setItem('ujicoba_scanlog',JSON.stringify(l.slice(-100)))}catch(e){}};
+let scanAkhir=null;
+function catatScan(f,x){x.id=Date.now();const l=bacaLog();l.push(x);simpanLog(l);if(x.hasil!=='batal')scanAkhir={f,id:x.id};tampilLog()}
+function tampilLog(){const fb=document.querySelector('#md #fb');if(!fb||!document.querySelector('[onclick="scanBuka()"]')&&!document.getElementById('scanlog'))return;
+ let d=document.getElementById('scanlog');if(!d){d=document.createElement('details');d.id='scanlog';d.style.cssText='font-size:12px;margin:6px 0';fb.after(d)}
+ const l=bacaLog(),n=h=>l.filter(x=>x.hasil===h).length,baris=x=>new Date(x.id).toLocaleString('id-ID')+' · '+x.dtk.toFixed(1)+' dtk · '+x.hasil+(x.diubah?' · diubah manual':'')+(x.rinci?' ('+x.rinci+')':'');
+ const a=l[l.length-1];
+ d.innerHTML='<summary>'+(a?'Scan terakhir: '+a.dtk.toFixed(1)+' dtk, '+a.hasil+'. ':'')+'Riwayat: '+n('hijau')+' hijau, '+n('kuning')+' kuning, '+n('batal')+' batal, '+l.filter(x=>x.diubah).length+' diubah</summary>'+l.slice(-20).reverse().map(x=>'<div>'+baris(x)+'</div>').join('')}
+// Angka hasil scan yang diketik ulang oleh pengguna dihitung "diubah manual".
+document.addEventListener('input',e=>{const el=e.target;if(!e.isTrusted||!scanAkhir||el.form!==scanAkhir.f||!['gross','tare'].includes(el.name))return;
+ const l=bacaLog(),x=l.find(x=>x.id===scanAkhir.id);if(x&&!x.diubah){x.diubah=true;simpanLog(l);tampilLog()}});
+new MutationObserver(()=>{if(!document.getElementById('scanlog')&&document.querySelector('[onclick="scanBuka()"]'))tampilLog()}).observe(document.body,{childList:true,subtree:true});
 document.body.insertAdjacentHTML('beforeend','<div id="ujicoba">TESTING</div>');
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))</script>
