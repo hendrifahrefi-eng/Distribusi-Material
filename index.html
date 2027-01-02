@@ -1955,7 +1955,7 @@ function pasangTajam(){const fo=document.querySelector('#md #fb .fo:not(.fc)'),f
 #md .tj input::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--pr);border:3px solid #fff}</style>
 <style>#scan{position:fixed;inset:0;z-index:9999;background:#000;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0) 8px env(safe-area-inset-bottom,0)}
 #scan .sv{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;container-type:size}#scan .sw2{position:relative;overflow:hidden;width:min(100cqw,calc(100cqh * var(--r,1.78)))}#scan video{width:100%;display:block}
-#scan .sf{position:absolute;border:3px solid #fff;box-shadow:0 0 0 999px #0007}#scan .sf i{position:absolute;border:2px solid #22c55e;border-radius:3px}#scan small{text-align:center;opacity:.7;margin-bottom:6px}#scan p{text-align:center;font-weight:700;margin:8px}#scan .sb{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding-bottom:10px}
+#scan .sf{position:absolute;border:4px solid;box-shadow:0 0 0 999px #0007}#scan .sf{color:#fff;border-color:currentColor}#scan .sf[data-s=o]{color:#f97316}#scan .sf[data-s=g]{color:#22c55e}#scan .sf i{position:absolute;border:2px solid currentColor;border-radius:3px}#scan small{text-align:center;opacity:.7;margin-bottom:6px}#scan p{text-align:center;font-weight:700;margin:8px}#scan .sb{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding-bottom:10px}
 @media(orientation:landscape){#scan{flex-direction:row;align-items:center}#scan .sv{height:100%}#scan p{width:22%}#scan .sb{flex-direction:column}}
 #ujicoba{position:fixed;top:env(safe-area-inset-top,0);left:50%;transform:translateX(-50%);z-index:9998;background:#eab308;color:#000;font:700 10px sans-serif;padding:1px 8px;pointer-events:none}</style>
 <script>
@@ -1963,7 +1963,7 @@ function pasangTajam(){const fo=document.querySelector('#md #fb .fo:not(.fc)'),f
 async function scanBuka(){
  const f=document.querySelector('#md #fb')?.closest('form');if(!f||document.getElementById('scan'))return;
  const o=document.createElement('div');o.id='scan';
- o.innerHTML=`<div class="sv"><div class="sw2"><video playsinline muted></video><div class="sf"></div></div></div><p role="status">Membuka kamera…</p><small></small><div class="sb"><button type="button" class="b" data-a="ocr">OCR ON</button><button type="button" class="b g" data-a="rot">Bingkai: Auto</button><button type="button" class="b g" data-a="senter" hidden>🔦 Senter OFF</button><button type="button" class="b g" data-a="lensa" hidden>Ganti lensa</button><button type="button" class="b g" data-a="x">Batal</button></div>`;
+ o.innerHTML=`<div class="sv"><div class="sw2"><video playsinline muted></video><div class="sf"></div></div></div><p role="status">Membuka kamera…</p><div class="sb"><button type="button" class="b" data-a="ocr">OCR ON</button><button type="button" class="b g" data-a="x">Batal</button></div>`;
  document.body.appendChild(o);
  const v=o.querySelector('video'),wrap=o.querySelector('.sw2'),fr=o.querySelector('.sf'),msg=o.querySelector('p');
  let stream=null,hidup=true,last='',antre=Promise.resolve(),prev=null,aktif=true,mode=0,miring=0,balik=false,sesi=0;
@@ -1987,9 +1987,9 @@ async function scanBuka(){
   const d=x.getImageData(0,0,w,h).data,g=i=>d[i*4+1];let s=0,s2=0,n=0;
   for(let y=1;y<h-1;y++)for(let i=y*w+1;i<y*w+w-1;i++){const l=4*g(i)-g(i-1)-g(i+1)-g(i-w)-g(i+w);s+=l;s2+=l*l;n++}
   return s2/n-(s/n)**2};
- // tunda baca sampai gambar stabil tajam, paling lama 3 detik
- const fokus=c=>{const n=tajam(c),siap=n>=puncak*.7&&Math.abs(n-lalu)<=n*.15;puncak=Math.max(n,puncak*.97);lalu=n;
-  if(siap){mulaiTunggu=0;return true}mulaiTunggu=mulaiTunggu||Date.now();return Date.now()-mulaiTunggu>3000};
+ // tunda baca sampai gambar cukup tajam, paling lama 1 detik
+ const fokus=c=>{const n=tajam(c),siap=n>=puncak*.55&&Math.abs(n-lalu)<=n*.3;puncak=Math.max(n,puncak*.97);lalu=n;
+  if(siap){mulaiTunggu=0;return true}mulaiTunggu=mulaiTunggu||Date.now();return Date.now()-mulaiTunggu>1000};
  const tutup=()=>{if(hidup&&!jadi)catatScan(f,{hasil:'batal',dtk:(Date.now()-mulai)/1000});hidup=false;stream&&stream.getTracks().forEach(t=>t.stop());o.remove();removeEventListener('popstate',tutup);removeEventListener('devicemotion',gerak)};
  addEventListener('popstate',tutup);
  const kanvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
@@ -2002,7 +2002,7 @@ async function scanBuka(){
  const mutu=c=>{const t=kanvas(64,36),x=t.getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0,64,36);const d=x.getImageData(0,0,64,36).data,g=[];let s=0,k=0,m=0;
   for(let i=0;i<d.length;i+=4){const y=.3*d[i]+.59*d[i+1]+.11*d[i+2];g.push(y);s+=y;if(y>250)k++}
   if(prev)g.forEach((y,i)=>m+=Math.abs(y-prev[i]));prev=g;
-  return m/g.length>14?'Tahan HP, jangan bergerak.':s/g.length<60?'Terlalu gelap. Nyalakan senter.':k/g.length>.12?'Terlalu silau, miringkan tiket.':''};
+  return m/g.length>14?'Tahan HP, jangan bergerak.':s/g.length<60?'Terlalu gelap, cari cahaya.':k/g.length>.12?'Terlalu silau, miringkan tiket.':''};
  // Foto hanya masuk ke form; tersimpan saat form disimpan.
  const pakaiFoto=c=>new Promise(ok=>{const k=Math.min(1,1280/Math.max(c.width,c.height)),p=kanvas(Math.round(c.width*k),Math.round(c.height*k));p.getContext('2d').drawImage(c,0,0,p.width,p.height);
   p.toBlob(b=>{if(b&&f.isConnected){fotoChg=true;fotoIn({files:[new File([b],'scan.jpg',{type:'image/jpeg'})]})}ok()},'image/jpeg',.85)});
@@ -2011,22 +2011,14 @@ async function scanBuka(){
   toast((r.yakin===false?'Kuning, cek ke foto':'Angka terisi')+' · '+dtk.toFixed(1)+' dtk')};
  o.onclick=e=>{const t=e.target,a=t.dataset.a;if(a==='x')return tutup();
   if(a==='ocr'){aktif=!aktif;sesi++;last='';t.textContent=aktif?'OCR ON':'OCR OFF';t.className=aktif?'b':'b g';say(aktif?'Paskan GROSS, TARE, NETTO di dalam bingkai.':'OCR nonaktif.')}
-  if(a==='lensa'&&lensa.length>1&&!ganti){const id=stream.getVideoTracks()[0].getSettings().deviceId,n=lensa[(lensa.findIndex(x=>x.deviceId===id)+1)%lensa.length].deviceId;buka(n).then(()=>localStorage.setItem('ujicoba_lensa',n),()=>buka(id).catch(()=>say('Lensa tidak bisa dibuka.')))}
-  if(a==='senter'){const on=!senter;stream.getVideoTracks()[0].applyConstraints({advanced:[{torch:on}]}).then(()=>{senter=on;t.textContent='🔦 Senter '+(on?'ON':'OFF');t.className=on?'b':'b g';puncak=lalu=mulaiTunggu=0},()=>say('Senter tidak bisa dinyalakan.'))}
-  if(a==='rot'){mode=(mode+1)%3;balik=false;last='';sesi++;t.textContent='Bingkai: '+['Auto','Mendatar','Tegak'][mode];pasang()}};
- let lensa=[],ganti=false,senter=false;
- async function buka(id){ganti=true;try{
-  stream&&stream.getTracks().forEach(t=>t.stop());
-  const m=await navigator.mediaDevices.getUserMedia({video:{...(id?{deviceId:{exact:id}}:{facingMode:'environment'}),width:{ideal:1920},height:{ideal:1080}}});
+};
+ let ganti=false;
+ async function buka(){ganti=true;try{
+  const m=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}});
   if(!o.isConnected){m.getTracks().forEach(t=>t.stop());return}
-  stream=m;v.onresize=pasang;v.srcObject=m;await v.play();pasang();puncak=lalu=mulaiTunggu=0;sesi++;last='';
-  const trek=m.getVideoTracks()[0],bs=o.querySelector('[data-a=senter]');senter=false;bs.textContent='🔦 Senter OFF';bs.className='b g';bs.hidden=!(trek.getCapabilities&&trek.getCapabilities().torch);
-  const oto=await atur('continuous'),semua=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==='videoinput'),blk=semua.filter(x=>/back|rear|belakang|environment/i.test(x.label));
-  lensa=blk.length?blk:semua;const kini=m.getVideoTracks()[0].getSettings().deviceId,no=lensa.findIndex(x=>x.deviceId===kini);
-  o.querySelector('[data-a=lensa]').hidden=lensa.length<2;
-  o.querySelector('small').textContent=(no>=0?'Lensa '+(no+1)+'/'+lensa.length+' · ':'')+'Fokus otomatis: '+(oto?'didukung':'tidak tersedia')}
+  stream=m;v.onresize=pasang;v.srcObject=m;await v.play();pasang();atur('continuous')}
  finally{ganti=false}}
- try{const simpan=localStorage.getItem('ujicoba_lensa');try{await buka(simpan)}catch(e){if(!simpan)throw e;localStorage.removeItem('ujicoba_lensa');await buka()}}
+ try{localStorage.removeItem('ujicoba_lensa');await buka()}
  catch(e){return say('Kamera tidak bisa dibuka ('+e.name+'). Izinkan kamera, atau pakai tombol Kamera / Galeri.')}
  if(!o.isConnected)return;
  say('Paskan GROSS, TARE, NETTO di dalam bingkai.');
@@ -2038,26 +2030,29 @@ async function scanBuka(){
  const tandai=(k,p,d)=>{fr.innerHTML='';(k||[]).forEach(b=>{const x=(b.x-b.w/2)/p.width,y=(b.y-b.h/2)/p.height,w=b.w/p.width,h=b.h/p.height,e=document.createElement('i');
    const [l,t,lw,th]=d===-90?[1-y-h,x,h,w]:d===90?[y,1-x-w,h,w]:[x,y,w,h];
    Object.assign(e.style,{left:l*100+'%',top:t*100+'%',width:lw*100+'%',height:th*100+'%'});fr.appendChild(e)});};
- const ambil=async(h,pasti)=>{if(!pasti)h.r.yakin=false;bip();navigator.vibrate&&navigator.vibrate(150);const info='fokus '+det(waktu.fokus)+', cari '+det(waktu.cari)+', baca '+det(waktu.baca);await selesai(h.foto,h.r,info)};
+ const warna=c=>fr.dataset.s=c;
+ // saran posisi dari susunan kotak yang ditemukan tetapi belum terbaca cocok
+ const posisi=(k,p)=>k.reduce((s,b)=>s+b.h,0)/k.length/p.height<.04?'Dekatkan HP.':k.some(b=>b.x-b.w/2<p.width*.02||b.x+b.w/2>p.width*.98||b.y-b.h/2<p.height*.02||b.y+b.h/2>p.height*.98)?'Angka terlalu di tepi, geser ke tengah.':Math.abs(k.reduce((s,b)=>s+(b.a||0),0)/k.length)>.14?'Luruskan tiket.':'Hampir pas, tahan posisi.';
+ const ambil=async(h,pasti)=>{warna('g');await new Promise(ok=>setTimeout(ok,350));if(!pasti)h.r.yakin=false;bip();navigator.vibrate&&navigator.vibrate(150);const info='fokus '+det(waktu.fokus)+', cari '+det(waktu.cari)+', baca '+det(waktu.baca);await selesai(h.foto,h.r,info)};
  while(hidup&&o.isConnected){await new Promise(ok=>setTimeout(ok,200));if(!hidup||!o.isConnected)break;if(!f.isConnected){tutup();break}
-  if(no0!==sesi){no0=sesi;tunda=jejak=null;fr.innerHTML=''}
+  if(no0!==sesi){no0=sesi;tunda=jejak=null;fr.innerHTML='';warna('')}
   if(!aktif)continue;
   if(tunda&&Date.now()-tunda.waktu>4000){await ambil(tunda,false);break}
   if(ganti||!v.videoWidth)continue;
-  const d=rot(),p=putar(potong(grab()),d),w=mutu(p),no=sesi,kini=prev;if(w){say(w);continue}
+  const d=rot(),p=putar(potong(grab()),d),w=mutu(p),no=sesi,kini=prev;if(w){say(w);warna('o');continue}
   if(!fokus(p)){tf=tf||Date.now();say('Menunggu fokus… (ketuk layar untuk fokus ulang)');continue}
   if(tf){waktu.fokus+=Date.now()-tf;tf=0}
-  if(jejak&&kini.reduce((s,y,i)=>s+Math.abs(y-jejak.acuan[i]),0)/kini.length>8){jejak=null;fr.innerHTML=''}
+  if(jejak&&kini.reduce((s,y,i)=>s+Math.abs(y-jejak.acuan[i]),0)/kini.length>8){jejak=null;fr.innerHTML='';if(!tunda)warna('')}
   say(tunda?'Terbaca, memastikan…':'Mencari angka… tahan posisi.');
-  let r=null;
+  let r=null;window.v6Calon=null;
   try{if(jejak)r=await catat('baca',()=>mesin(()=>window.v6Baca(p,jejak.kotak)));
    if(!r){r=await catat('cari',()=>mesin(()=>window.v6Lacak(p)));jejak=r?{kotak:r.kotak,acuan:kini}:null}
    if(!r&&++gagal%3===0)r=await catat('cari',()=>ocr(p,true)); // cadangan: cara lama
   }catch(e){say('Pembaca tiket gagal dimuat. Cek internet.');break}
   if(!hidup||!o.isConnected)break;
   if(no!==sesi)continue;
-  tandai(r&&r.kotak,p,d);
-  if(!r||!r.yakin){if(d&&!tunda&&gagal%2===0)balik=!balik;say(tunda?'Memastikan…':'Angka belum terbaca.');
+  const calon=r?r.kotak:window.v6Calon;tandai(calon,p,d);warna(r&&r.yakin||tunda?'g':calon?'o':'');
+  if(!r||!r.yakin){if(d&&!tunda&&gagal%2===0)balik=!balik;say(tunda?'Memastikan…':calon?posisi(calon,p):'Mencari angka…');
    if(tunda&&++tunda.coba>=3){await ambil(tunda,false);break}continue}
   const kunci=[r.g,r.t,r.n].join(),hasil={r,kunci,foto:p,waktu:Date.now(),coba:0};
   if(tunda&&tunda.kunci===kunci){await ambil(hasil,true);break}
