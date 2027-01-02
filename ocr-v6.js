@@ -9,14 +9,14 @@ var Ur;
 var Ir = () => Ur || (Ur = (async () => {
   const opts = { executionProviders: ["wasm"] };
   const [det, rec, dict] = await Promise.all([
-    ot.create(Mr + "ch_PP-OCRv4_det_infer.onnx", opts),
-    ot.create(Mr + "ch_PP-OCRv4_rec_infer.onnx", opts),
-    fetch(Mr + "ppocr_keys_v1.txt").then(x => {
+    ot.create("https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_det_onnx/resolve/main/inference.onnx", opts),
+    ot.create("https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_rec_onnx/resolve/main/inference.onnx", opts),
+    fetch("https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_rec_onnx/resolve/main/inference.yml").then(x => {
       if (!x.ok) throw new Error("Gagal memuat kamus OCR: " + x.status);
       return x.text();
     })
   ]);
-  return { det, rec, keys: dict.replace(/\r/g, "").split("\n") };
+  return { det, rec, keys: kamus(dict) };
 })().catch(err => { Ur = null; throw err; }));
 
 const makeCanvas = (w, h) => {
@@ -41,15 +41,35 @@ function toTensor(canvas) {
   return new pe("float32", data, [1, 3, canvas.height, canvas.width]);
 }
 
+function kamus(yml){
+  const out=[];let isi=false;
+  for(const l of yml.split(/\r?\n/)){
+    if(/^\s*character_dict:/.test(l)){isi=true;continue}
+    if(!isi)continue;
+    const m=l.match(/^\s*- (.*)$/);if(!m)break;
+    let v=m[1];
+    if(v.length>1&&v[0]==="'"&&v.endsWith("'"))v=v.slice(1,-1).replace(/''/g,"'");
+    else if(v.length>1&&v[0]==='"'&&v.endsWith('"'))v=JSON.parse(v);
+    out.push(v);
+  }
+  if(out.length<100)throw new Error("Kamus v6 tidak terbaca");
+  return out;
+}
+function tensorBGR(canvas,mean,std){
+  const px=getPixels(canvas),area=canvas.width*canvas.height,data=new Float32Array(area*3);
+  for(let p=0;p<area;p++)for(let c=0;c<3;c++)data[area*c+p]=(px[p*4+2-c]/255-mean[c])/std[c];
+  return new pe("float32",data,[1,3,canvas.height,canvas.width]);
+}
 const NUM=/(?<![\d:\/.,])(\d{1,2} ?[.,] ?\d{3}|\d{4,5})(?![\d:\/]|[.,]\d)/;
 const LABEL=[["g",/GR[O0Q]S|BRUT/],["t",/TAR[EF]|TARA/],["n",/NETT?[O0]|NETT/]];
 function parseWeight(s){
   s=s.replace(/(?<=[\d.,])[Oo]|[Oo](?=[\d.,])/g,"0").replace(/(?<=\d)[Il|]|[Il|](?=\d)/g,"1");
   const m=s.match(NUM);if(!m)return null;
-  const v=+m[1].replace(/\D/g,"");return v>=1000&&v<=99999?v:null;
+  const v=+m[1].replace(/\D/g,"");return v>=1000&&v<=99999&&v%10===0?v:null;
 }
 // Pilih G/T/N: label dulu, lalu hitungan G - T = N sebagai pengecek.
-function solve(items,W){
+function solve(items,W){const r=solveMentah(items,W);return r&&r.t>=8000&&r.t<=25000&&r.g<=80000?r:null;}
+function solveMentah(items,W){
   const by={},opsi={};
   for(const [k,re] of LABEL){
     const l=items.find(i=>re.test(i.text.toUpperCase().replace(/\s/g,"")));
@@ -96,17 +116,17 @@ async function detect(image,side,filter){
   const w=Math.max(32,Math.round(image.width*s/32)*32),h=Math.max(32,Math.round(image.height*s/32)*32);
   const c=makeCanvas(w,h),cx=c.getContext("2d",{willReadFrequently:true});
   cx.filter=filter;cx.drawImage(image,0,0,w,h);
-  const map=(await det.run({[det.inputNames[0]]:toTensor(c)}))[det.outputNames[0]].data;
+  const map=(await det.run({[det.inputNames[0]]:tensorBGR(c,[0.485,0.456,0.406],[0.229,0.224,0.225])}))[det.outputNames[0]].data;
   const seen=new Uint8Array(w*h),out=[];
   for(let p0=0;p0<w*h;p0++){
-    if(seen[p0]||map[p0]<0.25)continue;
+    if(seen[p0]||map[p0]<0.2)continue;
     const q=[p0];seen[p0]=1;let sx=0,sy=0,xx=0,yy=0,xy=0;
     for(let i=0;i<q.length;i++){
       const p=q[i],x=p%w,y=p/w|0;sx+=x;sy+=y;xx+=x*x;yy+=y*y;xy+=x*y;
       for(const r of [x>0?p-1:-1,x<w-1?p+1:-1,p-w,p+w])
-        if(r>=0&&r<w*h&&!seen[r]&&map[r]>=0.25){seen[r]=1;q.push(r);}
+        if(r>=0&&r<w*h&&!seen[r]&&map[r]>=0.2){seen[r]=1;q.push(r);}
     }
-    const n=q.length;if(n<15)continue;
+    const n=q.length;if(n<15||q.reduce((s,p)=>s+map[p],0)/n<0.4)continue;
     const mx=sx/n,my=sy/n;
     let a=0.5*Math.atan2(2*(xy/n-mx*my),xx/n-mx*mx-(yy/n-my*my));
     if(Math.abs(a)>Math.PI/4)a=0;
@@ -116,7 +136,7 @@ async function detect(image,side,filter){
       u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v);
     }
     const bw=u1-u0+1,bh=v1-v0+1;if(bh<4||bw<bh)continue;
-    const pad=bw*bh*1.6/(2*(bw+bh)),cu=(u0+u1)/2,cv=(v0+v1)/2,kx=image.width/w,ky=image.height/h;
+    const pad=bw*bh*1.4/(2*(bw+bh)),cu=(u0+u1)/2,cv=(v0+v1)/2,kx=image.width/w,ky=image.height/h;
     out.push({x:(mx+cu*cos-cv*sin)*kx,y:(my+cu*sin+cv*cos)*ky,w:(bw+2*pad)*kx,h:(bh+2*pad)*ky,a});
   }
   return out;
@@ -126,7 +146,7 @@ async function read(image,b){
   const W=Math.min(960,Math.max(48,Math.round(48*b.w/b.h)));
   const c=makeCanvas(W,48),x=c.getContext("2d",{willReadFrequently:true});
   x.translate(W/2,24);const s=Math.min(W/b.w,48/b.h);x.scale(s,s);x.rotate(-b.a);x.drawImage(image,-b.x,-b.y);
-  const o=(await rec.run({[rec.inputNames[0]]:toTensor(c)}))[rec.outputNames[0]],[,T,C]=o.dims;
+  const o=(await rec.run({[rec.inputNames[0]]:tensorBGR(c,[0.5,0.5,0.5],[0.5,0.5,0.5])}))[rec.outputNames[0]],[,T,C]=o.dims;
   let text="",last=0;const ragu=[];
   for(let t=0;t<T;t++){let k=0;for(let j=1;j<C;j++)if(o.data[t*C+j]>o.data[t*C+k])k=j;if(k&&k!==last){
       const ch=keys[k-1]??" ";
@@ -170,18 +190,45 @@ function urutkan(boxes,W,H){
   const jarak=b=>Math.abs(b.x/W-0.35)+Math.abs(b.y/H-0.5);
   return boxes.sort((a,b)=>(skor.get(a)??9+jarak(a))-(skor.get(b)??9+jarak(b)));
 }
+  async function ulang(img,items,r,lain){
+    const nilai=[r.g,r.t,r.n],semua=[],rinci=[];let beda=false;
+    for(let i=0;i<3;i++){
+      const k=items.find(x=>x.v===nilai[i]);if(!k)return{...r,cek:"ragu"};
+      const suara=[nilai[i]];
+      for(const [g,s] of [[img,1.06],[lain,1]]){
+        const v=parseWeight((await read(g,{...k,w:k.w*s,h:k.h*s})).text);suara.push(v);
+        if(v!==null&&v!==nilai[i])beda=true;
+      }
+      semua.push(suara);rinci.push("GTN"[i]+" "+suara.map(v=>v===null?"-":v).join("/"));
+    }
+    // kuning hanya kalau ada gabungan LAIN yang juga memenuhi G-T=N
+    const uniq=a=>[...new Set(a.filter(x=>x!==null))];
+    const gabungan=()=>{const o=[];for(const g of uniq(semua[0]))for(const t of uniq(semua[1]))for(const n of uniq(semua[2]))if(g-t===n)o.push([g,t,n]);return o;};
+    if(!gabungan().some(c=>c.join()!==nilai.join()))return r;
+    for(let i=0;i<3;i++){const k=items.find(x=>x.v===nilai[i]);
+      for(const [gbr,sw,sh] of [[img,1.12,1.12],[img,1,1.25],[lain,1.08,1.08]])semua[i].push(parseWeight((await read(gbr,{...k,w:k.w*sw,h:k.h*sh})).text));}
+    // seri: tinta pudar lebih sering mengubah 6/8/9 menjadi 0 daripada sebaliknya
+    const suara=c=>c.reduce((s,v,i)=>s+semua[i].filter(x=>x===v).length,0),utuh=c=>(c.join("").match(/[689]/g)||[]).length;
+    const urut=gabungan().sort((a,b)=>suara(b)-suara(a)||utuh(b)-utuh(a)),[g,t,n]=urut[0];
+    return{...r,g,t,n,cek:"ragu",rinci:"mungkin juga "+urut[1].join("/")};
+  }
+window.v6Periksa=async function(img,r){
+  return ulang(img,r.kotak.map((b,i)=>({...b,v:[r.g,r.t,r.n][i]})),r,enhance(img));
+};
 window.bacaBerat=async function([url]){
   const bmp=await createImageBitmap(await(await fetch(url)).blob(),{imageOrientation:"from-image"});
   const k=Math.min(1,2000/Math.max(bmp.width,bmp.height));
   const base=makeCanvas(bmp.width*k,bmp.height*k);base.getContext("2d").drawImage(bmp,0,0,base.width,base.height);bmp.close();
-  const start=performance.now(),log=[];let partial=null,found=[];
+  const start=performance.now(),log=[];let partial=null,found=[],zona=null;
   // Foto/galeri: tiga angka dibaca ulang (kontras & potongan sedikit beda). Beda hasil = ragu (kuning).
-  async function ulang(img,items,r){
-    const v=enhance(img);
-    for(const nilai of [r.g,r.t,r.n]){
-      const b=items.find(i=>i.v===nilai);if(!b)return{...r,cek:"ragu"};
-      const {text}=await read(v,{...b,w:b.w*1.08,h:b.h*1.12});
-      if(parseWeight(text)!==nilai)return{...r,cek:"ragu"};
+  async function lengkapi(img,items,r){
+    const nilai=[r.g,r.t,r.n],kotak=nilai.map(n=>items.find(i=>i.v===n)),m=kotak.findIndex(x=>!x);
+    if(m<0||kotak.filter(x=>x).length!==2)return r;
+    const [p,q]=kotak.filter(x=>x),geser=(k)=>({...p,x:p.x+(q.x-p.x)*k,y:p.y+(q.y-p.y)*k,w:Math.max(p.w,q.w),h:Math.max(p.h,q.h)});
+    const calon=geser(m===0?-1:m===1?0.5:2);
+    for(const s of [1,1.15,0.9]){
+      const {text}=await read(img,{...calon,w:calon.w*s,h:calon.h*s});
+      if(parseWeight(text)===nilai[m]){items.push({...calon,text,alts:[],v:nilai[m]});return{...r,cek:"cocok"};}
     }
     return r;
   }
@@ -189,13 +236,18 @@ window.bacaBerat=async function([url]){
     const t0=performance.now(),boxes=await detect(img,side,"none"),items=[];
     urutkan(boxes,img.width,img.height);
     let r=null;
-    for(const b of boxes.slice(0,max)){
+    const pilih=zona&&nama!=="balik"?boxes.filter(b=>b.x>zona.x0&&b.x<zona.x1&&b.y>zona.y0&&b.y<zona.y1):boxes;
+    for(const b of pilih.slice(0,max)){
       const {text,alts}=await read(img,b);
       items.push({...b,text,alts,v:parseWeight(text)});
       r=solve(items,img.width);
       if(r&&(r.cek==="cocok"||r.cek==="dikoreksi rumus"))break;
     }
-    if(r&&r.cek==="cocok"&&!window.V6_LIVE)r=await ulang(img,items,r);
+    if(r&&r.cek==="dihitung")r=await lengkapi(img,items,r);
+    if(r&&r.cek==="dihitung")r={...r,rinci:"tidak terbaca: "+["Gross","Tare","Netto"].filter((x,i)=>!items.some(y=>y.v===[r.g,r.t,r.n][i])).join(", ")};
+    if(r&&r.cek==="cocok"&&!window.V6_LIVE)r=await ulang(img,items,r,nama==="kontras"?base:enhance(img));
+    if(r)r={...r,sumber:{img,kotak:[r.g,r.t,r.n].map(n=>items.find(i=>i.v===n||(i.alts||[]).some(x=>x.v===n)))}};
+    if(!zona&&r&&r.cek==="dihitung"){const k=items.filter(i=>i.v===r.g||i.v===r.t||i.v===r.n);if(k.length>=2){const xs=k.map(i=>i.x),ys=k.map(i=>i.y),h=k[0].h;zona={x0:Math.min(...xs)-img.width*0.3,x1:Math.max(...xs)+img.width*0.08,y0:Math.min(...ys)-h*4,y1:Math.max(...ys)+h*4};}}
     log.push(nama+" "+items.length+"/"+boxes.length+" kotak "+((performance.now()-t0)/1000).toFixed(1)+"s");
     if(nama!=="potong"&&nama!=="balik"&&!found.length)found=items.filter(i=>LABEL.some(([,re])=>re.test(i.text.toUpperCase().replace(/\s/g,""))));
     if(r&&!partial)partial=r;
@@ -203,10 +255,10 @@ window.bacaBerat=async function([url]){
   }
   // Angka berat ada di urutan awal: kalau 14 kotak belum cocok, langsung pertegas kontras.
   let r=await pass("cepat",base,960,14),tegas;
-  if(!r)r=await pass("kontras",tegas=enhance(base),1280);
+  if(!r){tegas=enhance(base);if(window.V6_LIVE)r=await pass("kontras",tegas,1280);else{r=await pass("penuh",base,1536);if(!r)r=await pass("kontras",tegas,1280);}}
   if(window.V6_LIVE){r=r||partial;return r&&{...r,tahap:log.join(" → ")};}
-  if(!r&&performance.now()-start<15000)r=await pass("penuh",base,1536);
-  if(!r&&found.length&&performance.now()-start<15000)r=await pass("potong",cropRows(base,found),960);
+  
+  
   if(!r&&!found.length&&performance.now()-start<15000)r=await pass("balik",rotate180(tegas),1280);
   r=r||partial;
   return r&&{...r,tahap:log.join(" → ")};
@@ -215,7 +267,7 @@ window.bacaBerat=async function([url]){
 async function bacaTiga(img,tiga){
   const o=[];for(const b of tiga){const {text,alts}=await read(img,b),v=parseWeight(text);if(v===null)return null;o.push([{v,p:1},...alts]);}
   let top=null;for(const a of o[0])for(const b of o[1])for(const c of o[2]){const p=a.p*b.p*c.p;if(a.v-b.v===c.v&&(!top||p>top.p))top={p,g:a.v,t:b.v,n:c.v};}
-  return top&&{g:top.g,t:top.t,n:top.n,yakin:top.p===1,kotak:tiga};
+  return top&&top.t>=8000&&top.t<=25000&&top.g<=80000&&{g:top.g,t:top.t,n:top.n,yakin:top.p===1,kotak:tiga};
 }
 window.v6Baca=bacaTiga;
 window.v6Lacak=async function(img){

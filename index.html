@@ -2033,7 +2033,8 @@ async function scanBuka(){
  const warna=c=>fr.dataset.s=c;
  // saran posisi dari susunan kotak yang ditemukan tetapi belum terbaca cocok
  const posisi=(k,p)=>k.reduce((s,b)=>s+b.h,0)/k.length/p.height<.04?'Dekatkan HP.':k.some(b=>b.x-b.w/2<p.width*.02||b.x+b.w/2>p.width*.98||b.y-b.h/2<p.height*.02||b.y+b.h/2>p.height*.98)?'Angka terlalu di tepi, geser ke tengah.':Math.abs(k.reduce((s,b)=>s+(b.a||0),0)/k.length)>.14?'Luruskan tiket.':'Hampir pas, tahan posisi.';
- const ambil=async(h,pasti)=>{warna('g');await new Promise(ok=>setTimeout(ok,350));if(!pasti)h.r.yakin=false;bip();navigator.vibrate&&navigator.vibrate(150);const info='fokus '+det(waktu.fokus)+', cari '+det(waktu.cari)+', baca '+det(waktu.baca);await selesai(h.foto,h.r,info)};
+ const ambil=async(h,pasti)=>{warna('g');await new Promise(ok=>setTimeout(ok,350));if(!pasti)h.r.yakin=false;
+  if(h.r.kotak&&window.v6Periksa){const u=await mesin(()=>window.v6Periksa(h.foto,h.r));if(u.cek==='ragu')h.r={...h.r,g:u.g,t:u.t,n:u.n,yakin:false}}bip();navigator.vibrate&&navigator.vibrate(150);const info='fokus '+det(waktu.fokus)+', cari '+det(waktu.cari)+', baca '+det(waktu.baca);await selesai(h.foto,h.r,info)};
  while(hidup&&o.isConnected){await new Promise(ok=>setTimeout(ok,200));if(!hidup||!o.isConnected)break;if(!f.isConnected){tutup();break}
   if(no0!==sesi){no0=sesi;tunda=jejak=null;fr.innerHTML='';warna('')}
   if(!aktif)continue;
